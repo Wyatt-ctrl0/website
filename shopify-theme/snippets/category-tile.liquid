@@ -1,0 +1,12 @@
+{%- comment -%} Category mood tile — image cover + dark gradient + name {%- endcomment -%}
+{% assign size_class = 'is-' | append: size | default: 'is-md' %}
+<a class="kd-cat-tile {{ size_class }}" href="{{ url | default: '/collections/all' }}" data-reveal>
+  {% if image != blank %}<img src="{{ image }}" alt="{{ category | escape }}" loading="lazy">{% endif %}
+  <div class="kd-cat-tile-body">
+    <div>
+      <div class="kd-cat-tile-eyebrow">— Shop</div>
+      <h3 class="kd-cat-tile-title">{{ category }}</h3>
+    </div>
+    <span class="kd-cat-tile-arrow">[→]</span>
+  </div>
+</a>

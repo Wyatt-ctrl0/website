@@ -1,44 +1,19 @@
-{%- comment -%} Contact page — dark form (matches DropDesign aesthetic) {%- endcomment -%}
-<section class="contact-page-dark">
-  <div class="container">
-    <div class="contact-dark-container">
-      <div class="contact-dark-label">— CONTACT</div>
-      <h1 class="contact-dark-headline">{{ section.settings.heading | default: 'SAY HELLO.' }}</h1>
-      <p class="contact-dark-subline">{{ section.settings.subtext | default: 'A real person reads these. We reply within 48 hours, usually faster.' }}</p>
-      <div class="contact-dark-form-box">
-        {% form 'contact', novalidate: 'novalidate' %}
-          {% if form.posted_successfully? %}
-            <div class="contact-dark-success-msg">
-              <div class="contact-dark-success-icon">✓</div>
-              <h2 class="contact-dark-success-h">Message Sent.</h2>
-              <p class="contact-dark-success-p">We’ll reply within 48 hours at the email you provided.</p>
-            </div>
-          {% else %}
-            <div class="contact-dark-form-group">
-              <label class="contact-dark-form-label" for="contact-email">Your email</label>
-              <input id="contact-email" type="email" name="contact[email]" class="contact-dark-form-input" placeholder="you@example.com" required>
-            </div>
-            <div class="contact-dark-form-group">
-              <label class="contact-dark-form-label" for="contact-message">Your message</label>
-              <textarea id="contact-message" name="contact[body]" class="contact-dark-form-input contact-dark-form-textarea" placeholder="Tell us what’s on your mind…" required></textarea>
-            </div>
-            {% if form.errors %}
-              <div class="contact-dark-error">{{ form.errors | default_errors }}</div>
-            {% endif %}
-            <button type="submit" class="contact-dark-form-btn">{{ 'contact.form.send' | t | default: 'SEND →' }}</button>
-          {% endif %}
-        {% endform %}
-      </div>
-    </div>
+<section style="padding:64px 0"><div class="kd-container" style="max-width:680px">
+  <div class="kd-section-label"><span class="kd-section-label-index">— Contact</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,60px);margin-top:12px">{{ section.settings.heading | default: 'Say hello.' }}</h1>
+  <p class="kd-pullquote" style="margin-top:16px;font-size:18px">{{ section.settings.subtext | default: 'A real person reads these. We reply within 48 hours, usually faster.' }}</p>
+  <div style="margin-top:32px">
+    {% form 'contact' %}
+      {% if form.posted_successfully? %}<div class="kd-empty"><div class="kd-empty-h">Message sent.</div><p class="kd-empty-p">We’ll reply within 48 hours.</p></div>{% else %}
+        <div class="kd-form-stack">
+          <div><label class="kd-form-label" for="contact-email">Your email</label><input id="contact-email" type="email" name="contact[email]" required class="kd-input" style="margin-top:6px" placeholder="you@example.com"></div>
+          <div><label class="kd-form-label" for="contact-msg">Your message</label><textarea id="contact-msg" name="contact[body]" required class="kd-textarea" style="margin-top:6px" placeholder="Tell us what’s on your mind…"></textarea></div>
+          <button type="submit" class="kd-btn kd-btn-primary kd-btn-mono" style="align-self:flex-start;height:48px">Send →</button>
+        </div>
+      {% endif %}
+    {% endform %}
   </div>
-</section>
-
+</div></section>
 {% schema %}
-{
-  "name": "Contact main",
-  "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "SAY HELLO." },
-    { "type": "textarea", "id": "subtext", "label": "Subtext", "default": "A real person reads these. We reply within 48 hours, usually faster." }
-  ]
-}
+{"name":"Contact main","settings":[{"type":"text","id":"heading","label":"Heading","default":"Say hello."},{"type":"textarea","id":"subtext","label":"Subtext","default":"A real person reads these. We reply within 48 hours, usually faster."}]}
 {% endschema %}

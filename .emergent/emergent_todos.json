@@ -1,26 +1,34 @@
 [
   {
-    "content": "Phase 1: Skip POC (python-liquid verified working already)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2a-f: Theme + backend (renderer, preview, zip, tree, cart endpoints)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2g: Frontend — preview UI shell",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2 fix: Liquid blocks + Shopify-tag preprocessor (form, paginate, style, shopify_attributes)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2h: End-to-end testing via testing_agent_v3 (95% backend, 100% frontend, 47/47 compat checks)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2i: Deliver",
+    "content": "Wipe old sections/snippets/templates (rebuild for NoShopify design)",
     "status": "in_progress"
+  },
+  {
+    "content": "Build new theme.css + theme.js (light default + dark toggle, vanilla IntersectionObserver with products visible by default)",
+    "status": "pending"
+  },
+  {
+    "content": "Build new sections (header, footer, hero-aurora, featured-products, pull-quote, categories-grid, latest-products, main-*)",
+    "status": "pending"
+  },
+  {
+    "content": "Build new snippets (product-card, category-tile, section-label, css-variables, icons)",
+    "status": "pending"
+  },
+  {
+    "content": "Build new templates JSON + customers login/register liquid",
+    "status": "pending"
+  },
+  {
+    "content": "Update mock data in shopify_renderer.py (5 categories, 20 products)",
+    "status": "pending"
+  },
+  {
+    "content": "Update frontend chrome (Sign in tab + slug-based product picker)",
+    "status": "pending"
+  },
+  {
+    "content": "Test end-to-end with testing_agent_v3 + fix issues",
+    "status": "pending"
   }
 ]

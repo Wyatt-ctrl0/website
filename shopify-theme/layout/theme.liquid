@@ -2,47 +2,36 @@
 <html lang="{{ request.locale.iso_code | default: 'en' }}">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="theme-color" content="{{ settings.color_bg | default: '#0a0a0a' }}">
-
-    {%- liquid
-      if page_title
-        assign full_title = page_title | append: ' · ' | append: shop.name
-      else
-        assign full_title = shop.name
-      endif
-    -%}
-    <title>{{ full_title }}</title>
-
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
-
+    <meta name="theme-color" content="{{ settings.color_bg | default: '#FAF7F0' }}">
+    <title>{% if page_title %}{{ page_title }} · {{ shop.name }}{% else %}{{ shop.name }}{% endif %}</title>
+    {% if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" type="image/svg+xml" href="{{ 'brand-mark.svg' | asset_url }}">
-
     {% render 'css-variables' %}
-
     {{ 'theme.css' | asset_url | stylesheet_tag }}
-
     {{ content_for_header }}
+    <script>(function(){try{var t=localStorage.getItem('kd_theme');var s=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var x=t||(s?'dark':'light');if(x==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
   </head>
-  <body class="template-{{ request.page_type | handleize | default: template.name }} template--{{ template | default: 'index' | handle }}">
-    <a class="skip-to-content-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
-
+  <body class="template-{{ template | default: 'index' | handle }}">
+    <a class="kd-skip" href="#MainContent">Skip to content</a>
     {% sections 'header-group' %}
-
-    <main id="MainContent" class="main-content" role="main">
+    <main id="MainContent" role="main">
       {{ content_for_layout }}
     </main>
-
     {% sections 'footer-group' %}
-
-    <div id="CartDrawerRoot" data-cart-drawer-root aria-hidden="true"></div>
-
+    <div class="kd-overlay" id="kd-cart-overlay" data-close-cart></div>
+    <aside class="kd-sheet" id="kd-cart-sheet" role="dialog" aria-label="Cart">
+      <div class="kd-sheet-head">
+        <span class="kd-sheet-title">— Your Cart (<span data-cart-count>0</span>)</span>
+        <button class="kd-sheet-close" data-close-cart aria-label="Close">&times;</button>
+      </div>
+      <div class="kd-sheet-body" id="kd-cart-body"></div>
+      <div class="kd-sheet-foot" id="kd-cart-foot"></div>
+    </aside>
+    {% section 'newsletter-modal' %}
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
   </body>
 </html>

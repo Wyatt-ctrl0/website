@@ -1,0 +1,19 @@
+<section class="kd-center" style="padding:80px 0">
+  <div class="kd-container" style="max-width:480px">
+    <div class="kd-section-label" style="justify-content:center"><span class="kd-section-label-index">— Account</span></div>
+    <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,52px);margin-top:12px">Sign in.</h1>
+    <p class="kd-pullquote" style="margin:12px auto 0;font-size:16px">{{ section.settings.subtext | default: 'Welcome back. Sign in to track orders and saved drops.' }}</p>
+    {% form 'customer_login' %}
+      <div class="kd-form-stack" style="margin:32px auto 0;text-align:left">
+        <div><label class="kd-form-label" for="login-email">Email</label><input id="login-email" type="email" name="customer[email]" required class="kd-input" style="margin-top:6px"></div>
+        <div><label class="kd-form-label" for="login-pass">Password</label><input id="login-pass" type="password" name="customer[password]" required class="kd-input" style="margin-top:6px"></div>
+        {% if form.errors %}<div style="font-size:13px;color:var(--kd-red)">{{ form.errors | default_errors }}</div>{% endif %}
+        <button type="submit" class="kd-btn kd-btn-primary kd-btn-mono" style="height:48px">Sign in</button>
+      </div>
+    {% endform %}
+    <p style="margin-top:24px;font-size:14px;color:var(--fg-2)">New to {{ shop.name }}? <a href="{{ routes.account_register_url | default: '/account/register' }}" style="text-decoration:underline">Create an account</a></p>
+  </div>
+</section>
+{% schema %}
+{"name":"Login main","settings":[{"type":"textarea","id":"subtext","label":"Subtext","default":"Welcome back. Sign in to track orders and saved drops."}]}
+{% endschema %}

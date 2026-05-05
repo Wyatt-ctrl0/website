@@ -1,0 +1,36 @@
+<footer class="kd-footer" role="contentinfo">
+  <div class="kd-container">
+    <div class="kd-footer-inner">
+      <div>
+        <div class="kd-micro" style="color:var(--fg-2)">— {{ shop.name }}</div>
+        <h3 class="kd-footer-h3">{{ section.settings.tagline | default: 'Own fewer things.<br>Own better things.' }}</h3>
+        <p class="kd-footer-blurb">{{ section.settings.blurb | default: 'We drop a small edit of objects, gadgets, and oddities every few weeks. If something catches your eye — move quickly.' }}</p>
+      </div>
+      <div>
+        <div class="kd-micro" style="color:var(--fg-2)">— Navigate</div>
+        <ul>
+          {% for block in section.blocks %}{% if block.type == 'link' %}<li><a href="{{ block.settings.url }}">{{ block.settings.label }}</a></li>{% endif %}{% else %}
+            <li><a href="/collections/all">Shop</a></li><li><a href="/pages/about">About</a></li><li><a href="/pages/contact">Contact</a></li><li><a href="/cart">Cart</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <div class="kd-micro" style="color:var(--fg-2)">— The List</div>
+        <p style="margin-top:14px;font-size:14px;color:var(--fg-2)">Sign up for drop announcements. No noise.</p>
+        {% form 'customer', class: 'kd-footer-form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter,footer">
+          <input type="email" name="contact[email]" placeholder="your@email.com" required class="kd-input">
+          <button type="submit" class="kd-btn kd-btn-primary kd-btn-mono">Sign up</button>
+          {% if form.posted_successfully? %}<p class="kd-mono" style="font-size:11px;color:var(--kd-ochre);margin-top:8px;letter-spacing:0.18em;text-transform:uppercase">You’re in.</p>{% endif %}
+        {% endform %}
+      </div>
+    </div>
+    <div class="kd-footer-bottom">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.fine_print | default: 'Built for the curious.' }}</span>
+      <span>— DROP {{ settings.drop_number | default: '001' }} / LIVE NOW</span>
+    </div>
+  </div>
+</footer>
+{% schema %}
+{"name":"Footer","settings":[{"type":"text","id":"tagline","label":"Tagline (HTML allowed)","default":"Own fewer things.<br>Own better things."},{"type":"textarea","id":"blurb","label":"Blurb","default":"We drop a small edit of objects, gadgets, and oddities every few weeks. If something catches your eye — move quickly."},{"type":"text","id":"fine_print","label":"Fine print","default":"Built for the curious."}],"blocks":[{"type":"link","name":"Footer link","settings":[{"type":"text","id":"label","label":"Label"},{"type":"url","id":"url","label":"URL"}]}],"max_blocks":8,"presets":[{"name":"Footer"}]}
+{% endschema %}

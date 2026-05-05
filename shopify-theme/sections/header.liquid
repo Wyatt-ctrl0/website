@@ -1,32 +1,28 @@
-{%- comment -%} Sticky header with logo + nav + cart {%- endcomment -%}
-<nav class="site-nav" role="navigation" aria-label="Primary">
-  <div class="container nav-row">
-    <a href="{{ routes.root_url }}" class="nav-logo" aria-label="{{ shop.name }} home">
-      <span class="nav-logo-mark">{% render 'brand-mark', size: 28, stroke: 5.5 %}</span>
-      <span class="nav-logo-word">{{ shop.name | downcase }}</span>
-    </a>
-    <div class="nav-links">
-      {% for link in section.settings.menu.links %}
-        <a href="{{ link.url }}">{{ link.title }}</a>
-      {% else %}
-        <a href="{{ routes.root_url }}">Drop 001</a>
-        <a href="{{ routes.all_products_collection_url }}">Past Drops</a>
-        <a href="/pages/about">About</a>
-        <a href="/pages/contact">Contact</a>
-      {% endfor %}
+<header class="kd-header" role="banner">
+  <div class="kd-container">
+    <div class="kd-header-row">
+      <a class="kd-logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}"><span class="kd-logo-dash">—</span><span>{{ shop.name }}</span></a>
+      <nav class="kd-nav" aria-label="Primary">
+        {% for link in section.settings.menu.links %}<a href="{{ link.url }}"{% if link.active %} class="is-active"{% endif %}>{{ link.title }}</a>{% else %}
+          <a href="{{ routes.all_products_collection_url }}">Shop</a><a href="/pages/about">About</a><a href="/pages/contact">Contact</a>
+        {% endfor %}
+      </nav>
+      <div class="kd-header-actions">
+        <button type="button" class="kd-theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <span class="kd-theme-track">{% render 'icon-moon' %}{% render 'icon-sun' %}</span>
+          <span class="kd-theme-knob">{% render 'icon-sun' %}</span>
+        </button>
+        <a href="{{ routes.account_login_url | default: '/account/login' }}" class="kd-icon-btn" aria-label="Sign in">
+          {% render 'icon-user' %}<span class="kd-mono" style="text-transform:uppercase;letter-spacing:0.18em;font-size:11px">Sign in</span>
+        </a>
+        <button type="button" class="kd-icon-btn" data-open-cart aria-label="Open cart">
+          {% render 'icon-cart' %}<span class="kd-mono" style="text-transform:uppercase;letter-spacing:0.18em;font-size:11px">Cart</span>
+          <span class="kd-cart-badge" data-cart-count>{{ cart.item_count | default: 0 }}</span>
+        </button>
+      </div>
     </div>
-    <button class="nav-cart" type="button" data-open-cart aria-label="Open cart">
-      CART (<span data-cart-count>{{ cart.item_count | default: 0 }}</span>)
-    </button>
   </div>
-</nav>
-
+</header>
 {% schema %}
-{
-  "name": "Header",
-  "settings": [
-    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
-  ],
-  "presets": [{ "name": "Header" }]
-}
+{"name":"Header","settings":[{"type":"link_list","id":"menu","label":"Menu","default":"main-menu"}],"presets":[{"name":"Header"}]}
 {% endschema %}

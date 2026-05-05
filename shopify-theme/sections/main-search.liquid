@@ -1,32 +1,17 @@
-{%- comment -%} Search results page {%- endcomment -%}
-<section class="search-section">
-  <div class="container" style="padding:48px 32px">
-    <div class="mono-label-wide">— {{ shop.name | upcase }}</div>
-    <h1 style="font-family:var(--font-display);font-size:clamp(34px,4vw,52px);line-height:0.95;letter-spacing:-0.03em;text-transform:uppercase;margin:0 0 18px">Search</h1>
-    <form action="{{ routes.search_url }}" method="get" class="search-form" role="search" style="margin-bottom:32px">
-      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products…" class="newsletter-input" style="flex:1;height:44px">
-      <button type="submit" class="newsletter-btn" style="height:44px">Search</button>
-    </form>
-    {% if search.performed %}
-      {% if search.results_count > 0 %}
-        <div class="mono-label">{{ search.results_count }} results for “{{ search.terms }}”</div>
-        <div class="drops-grid" style="margin-top:24px">
-          {% for item in search.results %}
-            {% if item.object_type == 'product' %}
-              {% render 'product-card', product: item %}
-            {% endif %}
-          {% endfor %}
-        </div>
-      {% else %}
-        <p>No results for “{{ search.terms }}”. Try different keywords.</p>
-      {% endif %}
-    {% endif %}
-  </div>
-</section>
-
+<section style="padding:48px 0"><div class="kd-container">
+  <div class="kd-section-label"><span class="kd-section-label-index">— Search</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(32px,4.5vw,52px);margin-top:12px">Search</h1>
+  <form action="{{ routes.search_url | default: '/search' }}" method="get" role="search" style="margin-top:24px;display:flex;gap:8px">
+    <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products…" class="kd-input" style="flex:1">
+    <button type="submit" class="kd-btn kd-btn-primary kd-btn-mono">Search</button>
+  </form>
+  {% if search.performed %}
+    {% if search.results_count > 0 %}
+      <div class="kd-mono" style="font-size:11px;text-transform:uppercase;letter-spacing:0.18em;color:var(--fg-2);margin-top:32px">{{ search.results_count }} results for “{{ search.terms }}”</div>
+      <div class="kd-grid kd-grid-mt">{% for item in search.results %}{% if item.object_type == 'product' %}{% render 'product-card', product: item %}{% endif %}{% endfor %}</div>
+    {% else %}<p class="kd-empty-p" style="margin-top:24px">No results for “{{ search.terms }}”.</p>{% endif %}
+  {% endif %}
+</div></section>
 {% schema %}
-{
-  "name": "Search main",
-  "settings": []
-}
+{"name":"Search main","settings":[]}
 {% endschema %}

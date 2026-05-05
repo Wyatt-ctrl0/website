@@ -1,0 +1,39 @@
+{%- comment -%} Newsletter modal — first homepage visit only (JS toggles is-open) {%- endcomment -%}
+<div class="kd-modal-overlay" id="kd-newsletter-modal" role="dialog" aria-modal="true">
+  <div class="kd-modal kd-aurora-noise">
+    <div class="kd-modal-img"><img src="{{ section.settings.image | image_url: width: 1200 | default: 'https://images.unsplash.com/photo-1636714573130-bbb1d4b19cc1?auto=format&fit=crop&w=1200&q=80' }}" alt=""><div class="kd-modal-img-tag">— DROP {{ settings.drop_number }} · LIVE NOW</div><div class="kd-modal-img-tagline">{{ section.settings.image_tagline | default: 'Own fewer things.' | newline_to_br }}</div></div>
+    <div class="kd-modal-body">
+      <button class="kd-modal-close" type="button" data-nm-close aria-label="Close">&times;</button>
+      <div data-nm-step="1">
+        <div class="kd-modal-eyebrow">— {{ shop.name }}</div>
+        <h2 class="kd-modal-h2">{{ section.settings.headline | default: 'You’ve got' }}<br><span class="accent">{{ section.settings.percent | default: '20% off' }}</span></h2>
+        <p class="kd-modal-q">{{ section.settings.question | default: 'What are you shopping for today?' }}</p>
+        <div class="kd-modal-cats">
+          {% for block in section.blocks %}<button class="kd-modal-cat" data-nm-cat="{{ block.settings.label }}">{{ block.settings.label }}</button>{% else %}
+            <button class="kd-modal-cat" data-nm-cat="Home Goods">Home Goods</button><button class="kd-modal-cat" data-nm-cat="Small Objects">Small Objects</button>
+            <button class="kd-modal-cat" data-nm-cat="Tech">Tech</button><button class="kd-modal-cat" data-nm-cat="Outdoor">Outdoor</button>
+            <button class="kd-modal-cat" data-nm-cat="Apparel">Apparel</button><button class="kd-modal-cat" data-nm-cat="Not Sure Yet">Not Sure Yet</button>
+          {% endfor %}
+        </div>
+        <button class="kd-modal-skip" type="button" data-nm-skip>No thanks, I’m just browsing.</button>
+      </div>
+      <div data-nm-step="2" style="display:none">
+        <div class="kd-modal-eyebrow">— Great. Where should we send it?</div>
+        <h2 class="kd-modal-h2" style="font-size:24px;margin-top:8px">You picked <span class="accent" data-nm-picked></span></h2>
+        <p class="kd-modal-q" style="font-size:14px;margin-top:8px">We’ll send you the code and our next drop.</p>
+        <form class="kd-modal-form" data-nm-form>
+          <input type="email" class="kd-modal-form-input" required placeholder="your@email.com">
+          <div class="kd-modal-form-actions"><button type="submit" class="kd-modal-form-submit">Send me {{ section.settings.percent | default: '20% off' }}</button></div>
+        </form>
+      </div>
+      <div data-nm-step="3" style="display:none">
+        <div class="kd-modal-eyebrow">— You’re in</div>
+        <h2 class="kd-modal-h2">Welcome to the list.</h2>
+        <p class="kd-modal-q">Code on its way to your inbox.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{"name":"Newsletter modal","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"text","id":"image_tagline","label":"Image tagline","default":"Own fewer things.\nOwn better things."},{"type":"text","id":"headline","label":"Headline","default":"You’ve got"},{"type":"text","id":"percent","label":"Discount","default":"20% off"},{"type":"text","id":"question","label":"Question","default":"What are you shopping for today?"}],"blocks":[{"type":"category","name":"Category","settings":[{"type":"text","id":"label","label":"Label"}]}],"max_blocks":8,"presets":[{"name":"Newsletter modal"}]}
+{% endschema %}

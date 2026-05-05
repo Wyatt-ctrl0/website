@@ -1,0 +1,25 @@
+{%- comment -%} Featured products grid {%- endcomment -%}
+{% assign coll_h = section.settings.collection %}
+{% assign coll = collections[coll_h] | default: current_drop %}
+{% assign limit_n = section.settings['limit'] | default: 8 %}
+<section class="kd-section">
+  <div class="kd-container">
+    <div class="kd-section-head" data-reveal>
+      <div>
+        {% render 'section-label', index: section.settings.eyebrow_index | default: '001', text: section.settings.eyebrow | default: 'Featured in this drop' %}
+        <h2 class="kd-section-h2">{{ section.settings.heading | default: 'Hand-picked<br>for the curious.' }}</h2>
+      </div>
+      <a class="kd-link-arrow" href="{{ section.settings.cta_url | default: '/collections/all' }}">{{ section.settings.cta_label | default: 'View all' }} →</a>
+    </div>
+    <div class="kd-grid kd-grid-mt">
+      {% if coll and coll.products and coll.products.size > 0 %}
+        {% for product in coll.products limit: limit_n %}{% render 'product-card', product: product %}{% endfor %}
+      {% else %}
+        {% for i in (1..4) %}<div class="kd-product-skel"></div>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"Featured products","settings":[{"type":"text","id":"eyebrow_index","label":"Eyebrow index","default":"001"},{"type":"text","id":"eyebrow","label":"Eyebrow text","default":"Featured in this drop"},{"type":"text","id":"heading","label":"Heading (HTML allowed)","default":"Hand-picked<br>for the curious."},{"type":"collection","id":"collection","label":"Collection"},{"type":"range","id":"limit","min":4,"max":12,"step":1,"default":8,"label":"Max products"},{"type":"text","id":"cta_label","label":"CTA label","default":"View all"},{"type":"url","id":"cta_url","label":"CTA URL"}],"presets":[{"name":"Featured products"}]}
+{% endschema %}

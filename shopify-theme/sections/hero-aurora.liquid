@@ -1,0 +1,27 @@
+{%- comment -%} Hero with aurora gradient + drop countdown {%- endcomment -%}
+<section class="kd-hero kd-aurora-noise">
+  <div class="kd-hero-aurora" aria-hidden="true"></div>
+  {% if section.settings.image %}<div class="kd-hero-bg" aria-hidden="true"><img src="{{ section.settings.image | image_url: width: 1800 }}" alt=""></div>{% endif %}
+  <div class="kd-container kd-hero-inner">
+    <div class="kd-hero-eyebrow kd-fade-up">— DROP {{ settings.drop_number | default: '001' }} · {{ section.settings.tag | default: 'LIVE NOW' }}</div>
+    <h1 class="kd-hero-h1 kd-fade-up" style="animation-delay:0.1s">{{ section.settings.title | default: 'Objects for Mornings' }}</h1>
+    <p class="kd-hero-tagline kd-fade-up" style="animation-delay:0.2s">{{ section.settings.tagline | default: 'Own fewer things. Own better things.' }}</p>
+    <div class="kd-hero-cd-label kd-fade-up" style="animation-delay:0.3s">— Drop ends in</div>
+    <div class="kd-countdown kd-fade-up" data-countdown data-end="{{ settings.drop_end_iso }}" style="animation-delay:0.4s">
+      <div class="kd-cd-cell"><span class="kd-cd-num" data-cd-d>00</span><span class="kd-cd-lbl">Days</span></div>
+      <span class="kd-cd-sep">:</span>
+      <div class="kd-cd-cell"><span class="kd-cd-num" data-cd-h>00</span><span class="kd-cd-lbl">Hrs</span></div>
+      <span class="kd-cd-sep">:</span>
+      <div class="kd-cd-cell"><span class="kd-cd-num" data-cd-m>00</span><span class="kd-cd-lbl">Min</span></div>
+      <span class="kd-cd-sep">:</span>
+      <div class="kd-cd-cell"><span class="kd-cd-num" data-cd-s>00</span><span class="kd-cd-lbl">Sec</span></div>
+    </div>
+    <div class="kd-hero-cta kd-fade-up" style="animation-delay:0.5s">
+      <a class="kd-btn kd-btn-primary kd-btn-lg" href="{{ section.settings.primary_url | default: '/collections/all' }}">{{ section.settings.primary_label | default: 'Shop the drop' }} &rarr;</a>
+      <a class="kd-btn kd-btn-outline kd-btn-lg" href="{{ section.settings.secondary_url | default: '/pages/about' }}">{{ section.settings.secondary_label | default: 'What is Knack?' }}</a>
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"Hero (aurora)","settings":[{"type":"image_picker","id":"image","label":"Background image"},{"type":"text","id":"tag","label":"Tag","default":"LIVE NOW"},{"type":"text","id":"title","label":"Title","default":"Objects for Mornings"},{"type":"textarea","id":"tagline","label":"Tagline","default":"Own fewer things. Own better things."},{"type":"text","id":"primary_label","label":"Primary CTA","default":"Shop the drop"},{"type":"url","id":"primary_url","label":"Primary URL"},{"type":"text","id":"secondary_label","label":"Secondary CTA","default":"What is Knack?"},{"type":"url","id":"secondary_url","label":"Secondary URL"}],"presets":[{"name":"Hero (aurora)"}]}
+{% endschema %}

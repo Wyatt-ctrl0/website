@@ -1,300 +1,272 @@
-/* ──────────────────────────────────────────────────────────────────────────────
-   Knack Drops — Shopify theme JS
-   Vanilla, zero-dependency. Works against Shopify's Ajax Cart API in production
-   and against /api/preview/cart/* in the in-app preview (same endpoints).
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────────────────────
+   Knack Drops · Storefront theme.js (vanilla, no deps)
+   • Theme toggle (light/dark, persisted)
+   • Cart drawer (Shopify Ajax in prod, /api/preview/cart/* in preview)
+   • Newsletter modal (first visit, category picker, email submit)
+   • Countdown ticker
+   • PDP gallery + thumbs + lightbox + qty + add-to-cart
+   • Product card hover Add button (delegated)
+   • Collection filters (chips, search, sort)
+   • Scroll reveals — DEFAULT VISIBLE; observer fades in if JS is alive
+   ───────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
+  var KNACK = window.KNACK || {}; var S = KNACK.settings || {};
+  var PREVIEW = !!window.KNACK_PREVIEW;
+  var BASE = PREVIEW ? (window.KNACK_PREVIEW_API || '') : '';
 
-  const KNACK = window.KNACK || {};
-  const S = KNACK.settings || {};
-  const PREVIEW = !!window.KNACK_PREVIEW;
+  var $  = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function on(el, ev, fn, opts) { if (el) el.addEventListener(ev, fn, opts); }
+  function pad2(n) { n = n|0; return n < 10 ? '0'+n : ''+n; }
+  function money(n) { var v = Number(n) || 0; return '$' + v.toFixed(2); }
 
-  /* ──────────────── money formatter ──────────────── */
-  function formatMoney(cents) {
-    if (cents == null) return '';
-    // Shopify uses cents for Ajax API. For preview we pass dollars already as numbers.
-    const amount = PREVIEW ? Number(cents) : Number(cents) / 100;
-    return '$' + amount.toFixed(2);
+  /* 1. Theme toggle */
+  function initTheme() {
+    var stored = localStorage.getItem('kd_theme');
+    var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = stored || (system ? 'dark' : 'light');
+    setTheme(theme);
+    $$('[data-theme-toggle]').forEach(function (btn) { on(btn, 'click', function () { setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'); }); });
   }
+  function setTheme(t) { document.documentElement.classList.toggle('dark', t === 'dark'); localStorage.setItem('kd_theme', t); }
 
-  /* ──────────────── DOM helpers ──────────────── */
-  const $  = (sel, root) => (root || document).querySelector(sel);
-  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const on = (el, ev, fn, opts) => el && el.addEventListener(ev, fn, opts);
-
-  /* ──────────────── 1. Announcement bar + Hero countdown ──────────────── */
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function initCountdown() {
-    const target = new Date(S.dropEndISO || '2026-05-14T23:59:59Z').getTime();
-    const barEl = $('[data-anno-timer]');
-    const heroEls = {
-      d: $('[data-cd-days]'), h: $('[data-cd-hrs]'),
-      m: $('[data-cd-min]'), s: $('[data-cd-sec]')
-    };
-    if (!barEl && !Object.values(heroEls).some(Boolean)) return;
-    function tick() {
-      const ms = Math.max(0, target - Date.now());
-      const d = Math.floor(ms / 86400000);
-      const h = Math.floor((ms % 86400000) / 3600000);
-      const m = Math.floor((ms % 3600000) / 60000);
-      const s = Math.floor((ms % 60000) / 1000);
-      if (barEl) barEl.textContent = pad(d*24 + h) + ':' + pad(m) + ':' + pad(s);
-      if (heroEls.d) heroEls.d.textContent = pad(d);
-      if (heroEls.h) heroEls.h.textContent = pad(h);
-      if (heroEls.m) heroEls.m.textContent = pad(m);
-      if (heroEls.s) heroEls.s.textContent = pad(s);
-    }
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  /* ──────────────── 2. Promo Modal ──────────────── */
-  function initPromoModal() {
-    const modal = $('[data-promo-modal]');
-    if (!modal) return;
-    if (localStorage.getItem('knack_promo_seen')) { modal.remove(); return; }
-
-    setTimeout(() => modal.classList.add('is-visible'), 1200);
-
-    function dismiss() {
-      localStorage.setItem('knack_promo_seen', '1');
-      modal.classList.remove('is-visible');
-      setTimeout(() => modal.remove(), 260);
-    }
-
-    $$('[data-promo-close], [data-promo-skip]', modal).forEach(b => on(b, 'click', dismiss));
-    on(modal, 'click', (e) => { if (e.target === modal) dismiss(); });
-
-    $$('[data-promo-cat]', modal).forEach(btn => {
-      on(btn, 'click', () => {
-        $$('[data-promo-cat]', modal).forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-      });
-    });
-
-    const form = $('[data-promo-form]', modal);
-    on(form, 'submit', async (e) => {
-      e.preventDefault();
-      const emailEl = $('input[type=email]', form);
-      if (!emailEl || !emailEl.value) return;
-      const success = $('[data-promo-success]', modal);
-      const pre = $('[data-promo-pre]', modal);
-      if (success && pre) { pre.style.display = 'none'; success.style.display = 'block'; }
-      localStorage.setItem('knack_promo_seen', '1');
-    });
-  }
-
-  /* ──────────────── 3. Cart Drawer ──────────────── */
-  async function cartFetch(url, opts) {
-    const base = PREVIEW ? (window.KNACK_PREVIEW_API || '') : '';
-    const r = await fetch(base + url, Object.assign({ headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }}, opts));
-    if (!r.ok) throw new Error('cart_error');
-    return r.json();
-  }
-
-  function openCartDrawer() {
-    const root = $('#CartDrawerRoot');
-    if (!root) return;
-    root.setAttribute('aria-hidden', 'false');
-    root.classList.add('is-open');
-    document.body.classList.add('no-scroll');
-    refreshCartDrawer();
-  }
-  function closeCartDrawer() {
-    const root = $('#CartDrawerRoot');
-    if (!root) return;
-    root.classList.remove('is-open');
-    root.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('no-scroll');
-  }
-  window.KNACK.openCartDrawer = openCartDrawer;
-  window.KNACK.closeCartDrawer = closeCartDrawer;
-
-  function renderCartDrawer(cart) {
-    const threshold = Number(S.freeShipThreshold || 40);
-    const total = PREVIEW ? (cart.total_price || 0) : ((cart.total_price || 0) / 100);
-    const remaining = Math.max(0, threshold - total);
-    const progress = Math.min(100, (total / threshold) * 100);
-    const hasShip = total >= threshold;
-
-    const items = (cart.items || []).map(i => {
-      const lineTotal = PREVIEW ? (i.line_price || (i.price * i.quantity)) : (i.line_price / 100);
-      const unit = PREVIEW ? i.price : (i.price / 100);
-      const img = i.image || (i.featured_image && i.featured_image.url) || '';
-      return `
-        <div class="cart-item" data-line-key="${i.key || i.product_id}">
-          <img src="${img}" alt="${i.title || i.name || ''}" class="cart-item-img" />
-          <div>
-            <div class="cart-item-name">${i.product_title || i.title || i.name || ''}</div>
-            <div class="cart-item-price-sm">$${unit.toFixed(2)}</div>
-            <div class="cart-item-qty-row">
-              <button class="cart-item-qty-btn" data-qty-dec aria-label="Decrease">−</button>
-              <span class="cart-item-qty-val">${i.quantity}</span>
-              <button class="cart-item-qty-btn" data-qty-inc aria-label="Increase">+</button>
-            </div>
-            <button class="cart-item-remove" data-qty-rm>Remove</button>
-          </div>
-          <div class="cart-item-price">$${lineTotal.toFixed(2)}</div>
-        </div>`;
-    }).join('');
-
-    const empty = `<div class="cart-empty">Your cart is empty.</div>`;
-
-    const root = $('#CartDrawerRoot');
-    root.innerHTML = `
-      <div class="cart-overlay" data-cart-close></div>
-      <aside class="cart-drawer" role="dialog" aria-label="Cart">
-        <div class="cart-header">
-          <span class="cart-title">Your Cart</span>
-          <button class="cart-close" data-cart-close aria-label="Close cart">&times;</button>
-        </div>
-        <div class="free-ship-bar${hasShip ? ' done' : ''}">
-          <span>${hasShip ? "✓ You've got free shipping" : `$${remaining.toFixed(2)} away from free shipping`}</span>
-          <div class="free-ship-track"><div class="free-ship-fill" style="width:${progress}%"></div></div>
-        </div>
-        <div class="cart-items">${items || empty}</div>
-        <div class="cart-footer">
-          <div class="cart-total-row"><span>Total</span><span class="cart-total-val">$${total.toFixed(2)}</span></div>
-          <a href="/checkout" class="cart-checkout-btn" data-cart-checkout>Checkout →</a>
-          <button class="cart-continue-btn" data-cart-close>Continue shopping</button>
-        </div>
-      </aside>`;
-
-    $$('[data-cart-close]', root).forEach(b => on(b, 'click', closeCartDrawer));
-    $$('[data-qty-dec]', root).forEach(b => on(b, 'click', (e) => changeLineQty(e, -1)));
-    $$('[data-qty-inc]', root).forEach(b => on(b, 'click', (e) => changeLineQty(e, +1)));
-    $$('[data-qty-rm]', root).forEach(b => on(b, 'click', (e) => changeLineQty(e, 0, true)));
-  }
-
-  async function changeLineQty(ev, delta, remove) {
-    const row = ev.target.closest('[data-line-key]');
-    if (!row) return;
-    const key = row.getAttribute('data-line-key');
-    const qEl = $('.cart-item-qty-val', row);
-    const current = parseInt(qEl.textContent, 10) || 1;
-    const next = remove ? 0 : Math.max(0, current + delta);
-    try {
-      const cart = await cartFetch('/cart/change.js', { method: 'POST', body: JSON.stringify({ id: key, quantity: next }) });
-      renderCartDrawer(cart);
-      updateCartCount(cart);
-    } catch { /* noop */ }
-  }
-
-  async function refreshCartDrawer() {
-    try {
-      const cart = await cartFetch('/cart.js', {});
-      renderCartDrawer(cart);
-      updateCartCount(cart);
-    } catch { renderCartDrawer({ items: [], total_price: 0 }); }
-  }
-
-  function updateCartCount(cart) {
-    const n = (cart.item_count != null) ? cart.item_count : (cart.items || []).reduce((a,i)=>a+i.quantity,0);
-    $$('[data-cart-count]').forEach(el => el.textContent = n);
-  }
-
-  async function initCart() {
-    $$('[data-open-cart]').forEach(b => on(b, 'click', (e) => { e.preventDefault(); openCartDrawer(); }));
-    try { const cart = await cartFetch('/cart.js', {}); updateCartCount(cart); } catch {}
-  }
-
-  /* ──────────────── 4. PDP: gallery + tabs + qty + add to cart ──────────────── */
-  function initProduct() {
-    const form = $('[data-product-form]');
-    if (!form) return;
-
-    // Gallery thumbs
-    const mainImg = $('[data-main-image]');
-    $$('[data-gallery-thumb]').forEach(thumb => {
-      on(thumb, 'click', () => {
-        const src = thumb.getAttribute('data-src');
-        if (mainImg && src) mainImg.src = src;
-        $$('[data-gallery-thumb]').forEach(t => t.classList.remove('active'));
-        thumb.classList.add('active');
-      });
-    });
-
-    // Tabs
-    $$('[data-tab]').forEach(btn => {
-      on(btn, 'click', () => {
-        const key = btn.getAttribute('data-tab');
-        $$('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
-        $$('[data-tab-panel]').forEach(p => p.hidden = p.getAttribute('data-tab-panel') !== key);
-      });
-    });
-
-    // Qty stepper
-    const qtyInput = $('[data-qty-input]', form);
-    const qtyVal = $('[data-qty-val]', form);
-    function setQty(n) {
-      const v = Math.max(1, Math.min(99, n|0));
-      if (qtyInput) qtyInput.value = v;
-      if (qtyVal) qtyVal.textContent = v;
-    }
-    on($('[data-qty-dec]', form), 'click', (e) => { e.preventDefault(); setQty((parseInt(qtyInput?.value||'1',10))-1); });
-    on($('[data-qty-inc]', form), 'click', (e) => { e.preventDefault(); setQty((parseInt(qtyInput?.value||'1',10))+1); });
-
-    // Add to cart — use Shopify Ajax for real store; preview routes /cart/add.js to mock
-    on(form, 'submit', async (e) => {
-      e.preventDefault();
-      const id = form.querySelector('[name=id]').value;
-      const qty = parseInt(qtyInput?.value||'1', 10);
-      const btn = form.querySelector('[data-add-to-cart]');
-      const label = btn.textContent;
-      btn.disabled = true;
-      try {
-        await cartFetch('/cart/add.js', { method: 'POST', body: JSON.stringify({ id, quantity: qty }) });
-        btn.textContent = '✓ Added to cart';
-        openCartDrawer();
-        setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2000);
-      } catch { btn.textContent = 'Try again'; btn.disabled = false; }
-    });
-  }
-
-  /* ──────────────── 5. Scroll reveal + observer ──────────────── */
+  /* 2. Reveals */
   function initReveals() {
-    const els = $$('[data-reveal]');
+    var els = $$('[data-reveal]'); if (!els.length) return;
     document.documentElement.classList.add('js-reveal-ready');
-    if (!els.length || !('IntersectionObserver' in window)) {
-      els.forEach(el => el.classList.add('is-visible'));
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('is-visible'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    els.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < (window.innerHeight || 9999)) el.classList.add('is-visible');
+      io.observe(el);
+    });
+    // Failsafe: after 1.2s, force visibility on anything still hidden
+    setTimeout(function () { $$('[data-reveal]:not(.is-visible)').forEach(function (el) { el.classList.add('is-visible'); }); }, 1200);
+  }
+
+  /* 3. Countdown */
+  function initCountdown() {
+    var nodes = $$('[data-countdown]'); if (!nodes.length) return;
+    var endIso = (nodes[0].getAttribute('data-end') || S.dropEndISO || '');
+    var end = new Date(endIso).getTime();
+    function tick() {
+      var diff = Math.max(0, end - Date.now());
+      var d = Math.floor(diff / 86400000); diff -= d * 86400000;
+      var h = Math.floor(diff / 3600000); diff -= h * 3600000;
+      var m = Math.floor(diff / 60000); diff -= m * 60000;
+      var s = Math.floor(diff / 1000);
+      $$('[data-cd-d]').forEach(function (n) { n.textContent = pad2(d); });
+      $$('[data-cd-h]').forEach(function (n) { n.textContent = pad2(h); });
+      $$('[data-cd-m]').forEach(function (n) { n.textContent = pad2(m); });
+      $$('[data-cd-s]').forEach(function (n) { n.textContent = pad2(s); });
+    }
+    tick(); setInterval(tick, 1000);
+  }
+
+  /* 4. Cart drawer */
+  function cartGetUrl() { return PREVIEW ? BASE + '/cart.js' : '/cart.js'; }
+  function cartAddUrl() { return PREVIEW ? BASE + '/cart/add.js' : '/cart/add.js'; }
+  function cartChangeUrl() { return PREVIEW ? BASE + '/cart/change.js' : '/cart/change.js'; }
+  function cartFetch(url, opts) {
+    return fetch(url, Object.assign({ headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' } }, opts || {})).then(function (r) {
+      if (!r.ok) throw new Error('cart_error'); return r.json();
+    });
+  }
+
+  function initCart() {
+    $$('[data-open-cart]').forEach(function (b) { on(b, 'click', function (e) { e.preventDefault(); openCartSheet(); }); });
+    $$('[data-close-cart]').forEach(function (b) { on(b, 'click', closeCartSheet); });
+    var overlay = $('#kd-cart-overlay'); on(overlay, 'click', closeCartSheet);
+    refreshCart().catch(function () {});
+  }
+  function openCartSheet() {
+    var sheet = $('#kd-cart-sheet'), overlay = $('#kd-cart-overlay');
+    if (!sheet) return;
+    overlay && overlay.classList.add('is-open');
+    sheet.classList.add('is-open');
+    document.body.classList.add('is-locked');
+    refreshCart();
+  }
+  function closeCartSheet() {
+    var sheet = $('#kd-cart-sheet'), overlay = $('#kd-cart-overlay');
+    overlay && overlay.classList.remove('is-open');
+    sheet && sheet.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+  }
+  function renderCart(cart) {
+    var items = cart.items || [];
+    var body = $('#kd-cart-body'), foot = $('#kd-cart-foot');
+    var count = (cart.item_count != null) ? cart.item_count : items.reduce(function (a, i) { return a + i.quantity; }, 0);
+    $$('[data-cart-count]').forEach(function (n) { n.textContent = count; });
+    if (!body || !foot) return;
+    if (items.length === 0) {
+      body.innerHTML = '<div class="kd-sheet-empty"><div class="kd-sheet-empty-h">Empty shelf.</div><div class="kd-sheet-empty-p">Nothing’s here yet.</div><a href="/collections/all" class="kd-btn kd-btn-primary kd-btn-mono" style="margin-top:24px">Go to shop</a></div>';
+      foot.innerHTML = '';
       return;
     }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) {
-          en.target.classList.add('is-visible');
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
-    els.forEach(el => io.observe(el));
+    var sub = items.reduce(function (a, i) { return a + (PREVIEW ? i.line_price : i.line_price / 100); }, 0);
+    var threshold = Number(S.freeShipThreshold || 75);
+    var ship = sub >= threshold ? 0 : 6;
+    var total = sub + ship;
+    body.innerHTML = items.map(function (i) {
+      var p = PREVIEW ? i.price : (i.price / 100);
+      var lp = PREVIEW ? i.line_price : (i.line_price / 100);
+      var img = i.image || (i.featured_image && i.featured_image.url) || '';
+      return '<div class="kd-cart-line" data-key="' + (i.key || i.id) + '">' +
+        '<a class="kd-cart-thumb" href="' + (i.url || '#') + '"><img src="' + img + '" alt=""></a>' +
+        '<div class="kd-cart-line-body">' +
+          '<div class="kd-cart-line-row">' +
+            '<a class="kd-cart-line-name" href="' + (i.url || '#') + '">' + (i.product_title || i.title || '') + '</a>' +
+            '<span class="kd-cart-line-price">' + money(lp) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:12px;align-items:center;margin-top:10px">' +
+            '<div class="kd-qty"><button data-line-dec aria-label="Decrease">−</button><span class="kd-qty-val">' + i.quantity + '</span><button data-line-inc aria-label="Increase">+</button></div>' +
+            '<button class="kd-cart-remove" data-line-rm>Remove</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    var rem = Math.max(0, threshold - sub);
+    foot.innerHTML =
+      '<div class="kd-sheet-row"><span class="lbl">Subtotal</span><span class="val kd-mono">' + money(sub) + '</span></div>' +
+      '<div class="kd-sheet-row"><span class="lbl">Shipping</span><span class="val kd-mono">' + (ship === 0 ? 'Free' : money(ship)) + '</span></div>' +
+      (rem > 0 ? '<div class="kd-mono" style="font-size:10.5px;color:var(--fg-muted);text-align:right;margin-top:-2px">' + money(rem) + ' to free shipping</div>' : '') +
+      '<div class="kd-sheet-row is-total"><span class="lbl">Total</span><span class="val">' + money(total) + '</span></div>' +
+      '<div class="kd-mono" style="font-size:10.5px;color:var(--fg-muted);margin-top:6px">Tax calculated at checkout</div>' +
+      '<div class="kd-sheet-actions"><a class="kd-btn kd-btn-outline kd-btn-mono" href="/cart">View cart</a><a class="kd-btn kd-btn-primary kd-btn-mono" href="/checkout">Checkout</a></div>';
+    $$('[data-line-dec]', body).forEach(function (b) { on(b, 'click', function (e) { lineQty(e, -1); }); });
+    $$('[data-line-inc]', body).forEach(function (b) { on(b, 'click', function (e) { lineQty(e, +1); }); });
+    $$('[data-line-rm]', body).forEach(function (b) { on(b, 'click', function (e) { lineQty(e, 0, true); }); });
   }
+  function lineQty(ev, delta, remove) {
+    var row = ev.target.closest('[data-key]'); if (!row) return;
+    var key = row.getAttribute('data-key');
+    var current = parseInt(row.querySelector('.kd-qty-val').textContent, 10) || 1;
+    var next = remove ? 0 : Math.max(0, current + delta);
+    cartFetch(cartChangeUrl(), { method: 'POST', body: JSON.stringify({ id: key, quantity: next }) }).then(renderCart).catch(function () {});
+  }
+  function refreshCart() { return cartFetch(cartGetUrl()).then(renderCart); }
+  window.KNACK = window.KNACK || {}; window.KNACK.refreshCart = refreshCart;
 
-  /* ──────────────── 6. Drop Seal rotation is pure CSS. Noop. ──────────────── */
-
-  /* ──────────────── 7. Newsletter + Contact inline forms (preview & Shopify) ──────────────── */
-  function initForms() {
-    $$('[data-newsletter-form]').forEach(form => {
-      on(form, 'submit', (e) => {
-        if (PREVIEW) {
-          e.preventDefault();
-          form.querySelector('[data-newsletter-btn]').textContent = 'JOINED';
-          form.querySelector('[data-newsletter-input]').value = '';
-        }
-      });
+  /* 5. Quick add (product cards) */
+  function initQuickAdd() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-quick-add]'); if (!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      var id = btn.getAttribute('data-quick-add');
+      btn.disabled = true;
+      cartFetch(cartAddUrl(), { method: 'POST', body: JSON.stringify({ id: id, quantity: 1 }) }).then(function (cart) {
+        renderCart(cart); openCartSheet();
+      }).catch(function () {}).then(function () { btn.disabled = false; });
     });
   }
 
-  /* ──────────────── Boot ──────────────── */
-  function boot() {
-    initCountdown();
-    initPromoModal();
-    initCart();
-    initProduct();
-    initReveals();
-    initForms();
+  /* 6. Newsletter modal — first homepage visit */
+  function initNewsletter() {
+    var modal = $('#kd-newsletter-modal'); if (!modal) return;
+    var isHome = (location.pathname === '/' || /\/(api\/preview\/index)(\?|$)/.test(location.pathname + location.search));
+    var seen = localStorage.getItem('kd_newsletter_seen');
+    if (isHome && !seen) setTimeout(function () { modal.classList.add('is-open'); }, 1500);
+    function dismiss() { localStorage.setItem('kd_newsletter_seen', '1'); modal.classList.remove('is-open'); }
+    $$('[data-nm-close], [data-nm-skip]', modal).forEach(function (b) { on(b, 'click', dismiss); });
+    on(modal, 'click', function (e) { if (e.target === modal) dismiss(); });
+    var picked = '';
+    $$('[data-nm-cat]', modal).forEach(function (btn) {
+      on(btn, 'click', function () {
+        $$('[data-nm-cat]', modal).forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        picked = btn.getAttribute('data-nm-cat');
+        var step1 = $('[data-nm-step="1"]', modal);
+        var step2 = $('[data-nm-step="2"]', modal);
+        if (step1) step1.style.display = 'none';
+        if (step2) { step2.style.display = ''; var tag = $('[data-nm-picked]', step2); if (tag) tag.textContent = picked; }
+      });
+    });
+    var form = $('[data-nm-form]', modal);
+    on(form, 'submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[type=email]'); if (!input.value) return;
+      var step2 = $('[data-nm-step="2"]', modal);
+      var step3 = $('[data-nm-step="3"]', modal);
+      if (step2) step2.style.display = 'none';
+      if (step3) step3.style.display = '';
+      localStorage.setItem('kd_newsletter_seen', '1');
+      setTimeout(dismiss, 1400);
+    });
   }
-  if (document.readyState !== 'loading') boot();
-  else document.addEventListener('DOMContentLoaded', boot);
+
+  /* 7. PDP */
+  function initPDP() {
+    var form = $('[data-product-form]'); if (!form) return;
+    var main = $('[data-pdp-main]');
+    var counter = $('[data-pdp-counter]');
+    var thumbs = $$('[data-pdp-thumb]');
+    var images = thumbs.map(function (t) { return t.getAttribute('data-img'); });
+    if (images.length === 0 && main) images = [main.getAttribute('src')];
+    var idx = 0;
+    function setImg(i) {
+      if (!images.length) return;
+      idx = ((i % images.length) + images.length) % images.length;
+      if (main) main.src = images[idx];
+      thumbs.forEach(function (t, j) { t.classList.toggle('is-active', j === idx); });
+      if (counter) counter.textContent = (idx + 1) + ' / ' + images.length;
+    }
+    thumbs.forEach(function (t, i) { on(t, 'click', function (e) { e.preventDefault(); setImg(i); }); });
+    on($('[data-pdp-prev]'), 'click', function (e) { e.preventDefault(); setImg(idx - 1); });
+    on($('[data-pdp-next]'), 'click', function (e) { e.preventDefault(); setImg(idx + 1); });
+
+    var qInput = $('[data-qty-input]', form);
+    var qVal = $('[data-qty-val]', form);
+    function setQty(n) { var v = Math.max(1, Math.min(99, n|0)); if (qInput) qInput.value = v; if (qVal) qVal.textContent = v; updatePriceLabel(v); }
+    on($('[data-qty-dec]', form), 'click', function (e) { e.preventDefault(); setQty((parseInt(qInput && qInput.value || '1', 10)) - 1); });
+    on($('[data-qty-inc]', form), 'click', function (e) { e.preventDefault(); setQty((parseInt(qInput && qInput.value || '1', 10)) + 1); });
+    var unit = parseFloat(form.getAttribute('data-unit-price') || '0');
+    function updatePriceLabel(q) { var btn = form.querySelector('[data-add-to-cart]'); if (!btn) return; var label = btn.getAttribute('data-label-base') || 'Add to cart'; btn.textContent = label + ' — ' + money(unit * q); }
+    updatePriceLabel(parseInt(qInput && qInput.value || '1', 10));
+
+    on(form, 'submit', function (e) {
+      e.preventDefault();
+      var id = form.querySelector('[name=id]').value;
+      var qty = parseInt(qInput && qInput.value || '1', 10);
+      var btn = form.querySelector('[data-add-to-cart]'); btn.disabled = true;
+      cartFetch(cartAddUrl(), { method: 'POST', body: JSON.stringify({ id: id, quantity: qty }) }).then(function (cart) {
+        renderCart(cart); openCartSheet();
+      }).catch(function () {}).then(function () { btn.disabled = false; });
+    });
+  }
+
+  /* 8. Collection filters (chips already navigate via links, but search/sort are JS-enhanced) */
+  function initCollection() {
+    var search = $('[data-coll-search]');
+    var sort = $('[data-coll-sort]');
+    var grid = $('[data-coll-grid]');
+    if (!grid) return;
+    var cards = $$('[data-card]', grid).map(function (el) { return { el: el, name: el.getAttribute('data-name').toLowerCase(), price: parseFloat(el.getAttribute('data-price') || '0'), date: parseInt(el.getAttribute('data-date') || '0', 10) }; });
+    function apply() {
+      var q = (search && search.value || '').toLowerCase().trim();
+      var s = (sort && sort.value) || 'newest';
+      cards.forEach(function (c) { c.el.style.display = (q && c.name.indexOf(q) === -1) ? 'none' : ''; });
+      var visible = cards.filter(function (c) { return c.el.style.display !== 'none'; });
+      visible.sort(function (a, b) {
+        if (s === 'price_asc') return a.price - b.price;
+        if (s === 'price_desc') return b.price - a.price;
+        if (s === 'name_asc') return a.name.localeCompare(b.name);
+        return b.date - a.date;
+      });
+      visible.forEach(function (c) { grid.appendChild(c.el); });
+      var count = $('[data-coll-count]'); if (count) count.textContent = visible.length;
+      var empty = $('[data-coll-empty]'); if (empty) empty.style.display = visible.length === 0 ? '' : 'none';
+    }
+    on(search, 'input', apply);
+    on(sort, 'change', apply);
+    apply();
+  }
+
+  /* Boot */
+  function boot() { initTheme(); initReveals(); initCountdown(); initCart(); initQuickAdd(); initNewsletter(); initPDP(); initCollection(); }
+  if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();

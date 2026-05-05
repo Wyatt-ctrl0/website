@@ -1,29 +1,10 @@
-{%- comment -%} List of all collections (Past Drops) {%- endcomment -%}
-<section class="page-section">
-  <div class="container" style="padding:64px 32px">
-    <div class="mono-label-wide">— PAST DROPS</div>
-    <h1 style="font-family:var(--font-display);font-size:clamp(36px,4.5vw,60px);line-height:0.95;letter-spacing:-0.035em;text-transform:uppercase;margin:0 0 36px">All Drops</h1>
-    <div class="drops-grid">
-      {% for collection in collections %}
-        <a href="{{ collection.url }}" class="product-card">
-          <div class="card-img-wrap">
-            {% if collection.image %}
-              <img src="{{ collection.image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" loading="lazy">
-            {% endif %}
-          </div>
-          <div class="card-body">
-            <div class="card-drop-tag">{{ collection.products_count }} objects</div>
-            <div class="card-name">{{ collection.title }}</div>
-          </div>
-        </a>
-      {% endfor %}
-    </div>
+<section style="padding:48px 0"><div class="kd-container">
+  <div class="kd-section-label"><span class="kd-section-label-index">— Drops</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,60px);margin-top:12px">All Drops</h1>
+  <div class="kd-grid kd-grid-mt">
+    {% for collection in collections %}<a class="kd-product" href="{{ collection.url }}"><div class="kd-product-img-wrap">{% if collection.image %}<img class="kd-product-img" src="{{ collection.image | image_url: width: 800 }}" alt="">{% endif %}</div><div class="kd-product-body"><h3 class="kd-product-name">{{ collection.title }}</h3><div class="kd-product-cat">— {{ collection.products_count }} objects</div></div></a>{% endfor %}
   </div>
-</section>
-
+</div></section>
 {% schema %}
-{
-  "name": "List collections main",
-  "settings": []
-}
+{"name":"List collections","settings":[]}
 {% endschema %}

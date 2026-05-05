@@ -1,0 +1,10 @@
+<section class="kd-section kd-section-pull">
+  <div class="kd-pq-wrap">
+    <div class="kd-section-label" style="justify-content:center"><span class="kd-section-label-index">— {{ section.settings.eyebrow_index | default: '002' }}</span></div>
+    <blockquote class="kd-pullquote" style="margin:18px auto 0;text-align:center">“{{ section.settings.quote | default: 'Own fewer things. Own better things.' }}”</blockquote>
+    <div class="kd-section-label" style="justify-content:center;margin-top:18px;color:var(--fg-muted)">— {{ section.settings.attribution | default: 'The Knack Manifesto' }}</div>
+  </div>
+</section>
+{% schema %}
+{"name":"Pull quote","settings":[{"type":"text","id":"eyebrow_index","label":"Index","default":"002"},{"type":"textarea","id":"quote","label":"Quote","default":"Own fewer things. Own better things."},{"type":"text","id":"attribution","label":"Attribution","default":"The Knack Manifesto"}],"presets":[{"name":"Pull quote"}]}
+{% endschema %}

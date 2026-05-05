@@ -1,56 +1,21 @@
-{%- comment -%} Cart page (large layout for users who navigate to /cart) {%- endcomment -%}
-<section class="cart-page-wrap">
-  <div class="container">
-    <div class="cart-page-head">
-      <div class="mono-label-wide">— {{ shop.name | upcase }}</div>
-      <h1 class="cart-page-h">Your Cart</h1>
-    </div>
-    {% if cart.item_count > 0 %}
-      {% form 'cart', cart, novalidate: 'novalidate' %}
-        <table class="cart-table">
-          <thead>
-            <tr><th>Item</th><th>Qty</th><th>Total</th></tr>
-          </thead>
-          <tbody>
-            {% for item in cart.items %}
-              <tr class="cart-table-row" data-line-key="{{ item.key }}">
-                <td class="cart-table-product">
-                  <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.product.title | escape }}">
-                  <div>
-                    <div class="cart-table-name"><a href="{{ item.url }}">{{ item.product.title }}</a></div>
-                    <div class="cart-table-price">{{ item.price | money_without_trailing_zeros }}</div>
-                  </div>
-                </td>
-                <td>
-                  <div class="qty-stepper" style="width:120px">
-                    <button type="button" data-qty-dec aria-label="Decrease">−</button>
-                    <span class="qty-val">{{ item.quantity }}</span>
-                    <button type="button" data-qty-inc aria-label="Increase">+</button>
-                  </div>
-                </td>
-                <td>{{ item.line_price | money_without_trailing_zeros }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        <div class="cart-page-totals">
-          <div class="cart-total-row"><span>Subtotal</span><span class="cart-total-val">{{ cart.total_price | money_without_trailing_zeros }}</span></div>
-          <button type="submit" name="checkout" class="cart-checkout-btn">Checkout →</button>
-          <a class="cart-continue-btn" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
-        </div>
-      {% endform %}
-    {% else %}
-      <div class="cart-empty-page">
-        <p>Your cart is empty.</p>
-        <a href="{{ routes.root_url }}" class="btn">Back to drops →</a>
+<section class="kd-cart-page"><div class="kd-container">
+  <div class="kd-section-label"><span class="kd-section-label-index">— {{ shop.name }}</span></div>
+  <h1 class="kd-section-h2" style="margin-top:12px;font-size:clamp(36px,5vw,56px)">Your Cart</h1>
+  {% if cart.item_count > 0 %}
+    {% form 'cart', cart %}
+      <table class="kd-cart-table" style="margin-top:32px"><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+        {% for item in cart.items %}<tr><td><div class="kd-cart-prod"><img src="{{ item.image | image_url: width: 200 }}" alt=""><div><a class="kd-product-name" href="{{ item.url }}">{{ item.product.title }}</a><div class="kd-product-price" style="margin-top:6px;color:var(--fg-muted)">{{ item.price | money_without_trailing_zeros }}</div></div></div></td><td><span class="kd-mono" style="font-size:13px">{{ item.quantity }}</span></td><td><span class="kd-mono" style="font-size:13px">{{ item.line_price | money_without_trailing_zeros }}</span></td></tr>{% endfor %}
+      </tbody></table>
+      <div class="kd-cart-totals">
+        <div class="kd-sheet-row"><span class="lbl">Subtotal</span><span class="val">{{ cart.total_price | money_without_trailing_zeros }}</span></div>
+        <button type="submit" name="checkout" class="kd-btn kd-btn-primary kd-btn-mono" style="width:100%;margin-top:12px;height:48px">Checkout</button>
+        <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" class="kd-btn kd-btn-outline kd-btn-mono" style="width:100%;margin-top:8px;height:44px">Continue shopping</a>
       </div>
-    {% endif %}
-  </div>
-</section>
-
+    {% endform %}
+  {% else %}
+    <div class="kd-empty" style="margin-top:48px"><div class="kd-empty-h">Empty shelf.</div><p class="kd-empty-p">Nothing’s here yet.</p><a href="{{ routes.root_url }}" class="kd-btn kd-btn-primary kd-btn-mono" style="margin-top:24px">Back home</a></div>
+  {% endif %}
+</div></section>
 {% schema %}
-{
-  "name": "Cart main",
-  "settings": []
-}
+{"name":"Cart main","settings":[]}
 {% endschema %}

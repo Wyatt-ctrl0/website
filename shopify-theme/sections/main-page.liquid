@@ -1,15 +1,8 @@
-{%- comment -%} Page (CMS) — just renders the page title + content {%- endcomment -%}
-<section class="page-section">
-  <div class="container" style="max-width:780px;padding-top:64px;padding-bottom:64px">
-    <div class="mono-label-wide">— {{ shop.name | upcase }}</div>
-    <h1 class="page-h" style="font-family:var(--font-display);font-size:clamp(38px,5vw,64px);line-height:0.95;letter-spacing:-0.035em;text-transform:uppercase;margin:0 0 24px">{{ page.title }}</h1>
-    <div class="page-rte rte" style="font-size:15px;line-height:1.7;color:var(--text-2)">{{ page.content }}</div>
-  </div>
-</section>
-
+<section style="padding:64px 0"><div class="kd-container" style="max-width:780px">
+  <div class="kd-section-label"><span class="kd-section-label-index">— {{ page.title | default: 'Page' }}</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,60px);margin-top:12px">{{ page.title }}</h1>
+  <div class="kd-rte" style="margin-top:32px">{{ page.content }}</div>
+</div></section>
 {% schema %}
-{
-  "name": "Page main",
-  "settings": []
-}
+{"name":"Page main","settings":[]}
 {% endschema %}

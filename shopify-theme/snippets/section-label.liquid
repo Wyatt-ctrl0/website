@@ -1,0 +1,8 @@
+{%- comment -%}
+  Renders "— INDEX  Heading" pattern used across editorial sections.
+  Params: index (string), text (string)
+{%- endcomment -%}
+<div class="kd-section-label">
+  {% if index != blank %}<span class="kd-section-label-index">— {{ index }}</span>{% endif %}
+  <span>{{ text }}</span>
+</div>

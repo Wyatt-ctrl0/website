@@ -1,37 +1,26 @@
-{%- comment -%} Collection page (drops listing) {%- endcomment -%}
-<section class="drops-section" data-reveal>
-  <div class="container">
-    <div class="drops-header">
-      <div class="mono-label-wide">{{ collection.metafields.knack.eyebrow.value | default: 'Drop' }}</div>
-      <h2 class="drops-title">{{ collection.title }}</h2>
-      {% if collection.description != blank %}
-        <p class="drops-desc">{{ collection.description | strip_html | truncate: 220 }}</p>
-      {% endif %}
-    </div>
-    {% paginate collection.products by 24 %}
-      <div class="drops-grid">
-        {% for product in collection.products %}
-          {% render 'product-card', product: product %}
-        {% else %}
-          <div class="no-results">No products in this drop yet.</div>
-        {% endfor %}
-      </div>
-      {% if paginate.pages > 1 %}
-        <nav class="pagination" role="navigation" aria-label="Pagination">
-          {% if paginate.previous %}<a href="{{ paginate.previous.url }}">← Prev</a>{% endif %}
-          {% for part in paginate.parts %}
-            {% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>{% else %}<span>{{ part.title }}</span>{% endif %}
-          {% endfor %}
-          {% if paginate.next %}<a href="{{ paginate.next.url }}">Next →</a>{% endif %}
-        </nav>
-      {% endif %}
-    {% endpaginate %}
+{%- comment -%} Collection page — chips + search + sort {%- endcomment -%}
+{% assign products = collection.products | default: current_drop.products %}
+<div class="kd-container" style="padding:48px 0 80px">
+  <div data-reveal>
+    {% render 'section-label', index: 'SHOP', text: 'Browse the store' %}
+    <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,64px);margin-top:12px">{{ collection.title | default: 'Everything, no niche.' }}</h1>
   </div>
-</section>
-
+  <div class="kd-filters">
+    <div class="kd-filter-chips">
+      <a class="kd-chip{% if collection.handle == blank or collection.handle == 'all' %} is-active{% endif %}" href="{{ routes.all_products_collection_url | default: '/collections/all' }}">All</a>
+      {% for c in section.settings.cats_csv | default: 'Home Goods,Apparel,Small Objects,Tech,Outdoor' | split: ',' %}{% assign h = c | strip | handleize %}<a class="kd-chip{% if collection.handle == h %} is-active{% endif %}" href="/collections/{{ h }}">{{ c | strip }}</a>{% endfor %}
+    </div>
+    <div class="kd-filter-row">
+      <div class="kd-filter-search-wrap">{% render 'icon-search' %}<input type="search" data-coll-search class="kd-input kd-input-search" placeholder="Search for anything…"></div>
+      <div class="kd-filter-sort"><label>Sort</label><select data-coll-sort><option value="newest">Newest</option><option value="price_asc">Price — low to high</option><option value="price_desc">Price — high to low</option><option value="name_asc">A — Z</option></select></div>
+    </div>
+  </div>
+  <div class="kd-grid kd-grid-mt" data-coll-grid>
+    {% for product in products %}{% render 'product-card', product: product %}{% endfor %}
+  </div>
+  <div class="kd-empty" data-coll-empty style="display:none;margin-top:32px"><div class="kd-empty-h">Nothing’s here.</div><p class="kd-empty-p">Try a different search or category.</p></div>
+  <div class="kd-result-count">— <span data-coll-count>{{ products.size }}</span> items</div>
+</div>
 {% schema %}
-{
-  "name": "Collection main",
-  "settings": []
-}
+{"name":"Collection main","settings":[{"type":"text","id":"cats_csv","label":"Category chip CSV","default":"Home Goods,Apparel,Small Objects,Tech,Outdoor"}]}
 {% endschema %}
