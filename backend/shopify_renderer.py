@@ -227,10 +227,17 @@ def _form_tag_replace(m: re.Match) -> str:
     actions = {
         "product": "/cart/add",
         "cart": "/cart",
-        "contact": "/contact",
-        "customer": "/contact",
+        "contact": "/contact#contact_form",
+        "customer": "/contact#customer_form",
         "newsletter": "/contact",
         "storefront_password": "/password",
+        "customer_login": "/account/login",
+        "create_customer": "/account",
+        "recover_customer_password": "/account/recover",
+        "reset_customer_password": "/account/reset",
+        "customer_address": "/account/addresses",
+        "activate_customer_password": "/account/activate",
+        "guest_login": "/account/login",
     }
     action = actions.get(form_type, "#")
     attrs = " ".join(extra_attrs)
@@ -374,7 +381,7 @@ _ENV = _build_env()
 def _shop_globals(settings_data: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "shop": {
-            "name": "Knack Drops",
+            "name": "KnackDrops",
             "email": "hello@knackdrops.com",
             "currency": "USD",
             "money_format": "${{amount}}",
@@ -421,21 +428,25 @@ def _shop_globals(settings_data: Dict[str, Any]) -> Dict[str, Any]:
 
 def _menu_linklists() -> Dict[str, Any]:
     main_menu_links = [
-        {"title": "Drop 001", "url": "/", "active": True},
-        {"title": "Past Drops", "url": "/collections", "active": False},
+        {"title": "Shop", "url": "/collections/all", "active": True},
+        {"title": "Home Goods", "url": "/collections/home-goods", "active": False},
+        {"title": "Tech", "url": "/collections/tech", "active": False},
+        {"title": "Outdoor", "url": "/collections/outdoor", "active": False},
         {"title": "Journal", "url": "/blogs/journal", "active": False},
         {"title": "About", "url": "/pages/about", "active": False},
-        {"title": "Contact", "url": "/pages/contact", "active": False},
     ]
     footer_shop = [
-        {"title": "Current Drop", "url": "/", "active": False},
-        {"title": "Past Drops", "url": "/collections", "active": False},
-        {"title": "Mailing list", "url": "#", "active": False},
+        {"title": "All products", "url": "/collections/all", "active": False},
+        {"title": "Home Goods", "url": "/collections/home-goods", "active": False},
+        {"title": "Small Objects", "url": "/collections/small-objects", "active": False},
+        {"title": "Tech", "url": "/collections/tech", "active": False},
+        {"title": "Outdoor", "url": "/collections/outdoor", "active": False},
     ]
     footer_company = [
         {"title": "About", "url": "/pages/about", "active": False},
         {"title": "Contact", "url": "/pages/contact", "active": False},
         {"title": "Journal", "url": "/blogs/journal", "active": False},
+        {"title": "Account", "url": "/account", "active": False},
     ]
     return {
         "main-menu": {"links": main_menu_links, "title": "Main menu", "handle": "main-menu"},
@@ -452,158 +463,19 @@ def _settings() -> Dict[str, Any]:
     return data.get("current", {})
 
 
-# ─── Mock Shopify catalog (matches the original DropDesign) ─────────────────────
-PRODUCTS_DATA: List[Dict[str, Any]] = [
-    {
-        "id": 1001, "title": "Stoneware Mug", "handle": "stoneware-mug-12oz",
-        "vendor": "Knack Drops", "type": "Mug",
-        "price": 48.0, "compare_at_price": 72.0, "available": True, "inventory_quantity": 42,
-        "url": "/products/stoneware-mug-12oz",
-        "description": "Fired in a small kiln in eastern Pennsylvania. Heavier than it looks. Sits unevenly on purpose. The kind of object you stop noticing because it's already at the center of every morning.",
-        "long_description": "Made by hand in a two-person kiln in eastern PA. Each mug is wheel-thrown, unevenly glazed, and fired twice — variation is the point.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1641978377825-0c57ad0b5c25?w=900&q=85", "alt": "Stoneware mug front"},
-            {"src": "https://images.unsplash.com/photo-1641978377056-3f5b2cc523e4?w=900&q=85", "alt": "Stoneware mug side"},
-            {"src": "https://images.unsplash.com/photo-1641978377802-1ea405f111e7?w=900&q=85", "alt": "Stoneware mug top"},
-        ],
-        "metafields": {
-            "knack": {
-                "drop_number": {"value": "001"},
-                "object_number": {"value": "I"},
-                "subtitle": {"value": "12oz, wheel-thrown"},
-                "ship_by": {"value": "May 14"},
-                "total_stock": {"value": 100},
-                "specs": {"value": [["Capacity", "12 fl oz"], ["Weight", "14 oz"], ["Material", "Glazed stoneware"], ["Made in", "Lancaster, PA"], ["Care", "Dishwasher-safe"], ["Edition", "100, numbered"]]},
-                "tester_notes": {"value": [
-                    {"tester": "Tester 1", "role": "Founder", "body": "Tested for one week before approving for the drop. Heavier than expected, which is the point.", "date_tested": "Apr 14, 2026", "drop_tested": "001"},
-                    {"tester": "Tester 2", "role": "Operations", "body": "Variation between units is real. If you want machine-uniform, this isn't it.", "date_tested": "Apr 15, 2026", "drop_tested": "001"},
-                ]},
-            }
-        },
-    },
-    {
-        "id": 1002, "title": "Cast Iron Skillet", "handle": "cast-iron-skillet",
-        "vendor": "Knack Drops", "type": "Cookware",
-        "price": 89.0, "compare_at_price": 120.0, "available": True, "inventory_quantity": 28,
-        "url": "/products/cast-iron-skillet",
-        "description": "Poured in a foundry that's been at it since 1973. Seasoned with flaxseed before it ships. Heavier than anything else in your kitchen — that's the whole point.",
-        "long_description": "Cast iron poured by a family foundry in Pittston, PA.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1643316002370-5fb3afe7591d?w=900&q=85", "alt": "Cast iron"},
-            {"src": "https://images.unsplash.com/photo-1559196540-082be0ebed96?w=900&q=85", "alt": "Cast iron pan"},
-        ],
-        "metafields": {"knack": {"drop_number": {"value": "001"}, "object_number": {"value": "II"}, "subtitle": {"value": "10\", pre-seasoned"}, "ship_by": {"value": "May 14"}, "total_stock": {"value": 75}, "specs": {"value": [["Diameter", "10 inches"], ["Weight", "5.1 lbs"], ["Material", "Cast iron"], ["Made in", "Pittston, PA"]]}, "tester_notes": {"value": []}}},
-    },
-    {
-        "id": 1003, "title": "Brass Desk Lamp", "handle": "brass-desk-lamp",
-        "vendor": "Knack Drops", "type": "Lighting",
-        "price": 145.0, "compare_at_price": 195.0, "available": True, "inventory_quantity": 18,
-        "url": "/products/brass-desk-lamp",
-        "description": "Solid brass. Adjustable arm. The kind of lamp that makes everything in your workspace look considered.",
-        "long_description": "Made in a small metalworking shop in Bethlehem, PA.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1740204245792-374791da9bf0?w=900&q=85", "alt": "Brass lamp"},
-            {"src": "https://images.unsplash.com/photo-1540408478354-3c7393dfbd0d?w=900&q=85", "alt": "Brass lamp side"},
-        ],
-        "metafields": {"knack": {"drop_number": {"value": "001"}, "object_number": {"value": "III"}, "subtitle": {"value": "Adjustable arm, antique brass"}, "ship_by": {"value": "May 21"}, "total_stock": {"value": 50}, "specs": {"value": [["Material", "Solid brass + cast iron base"], ["Arm reach", "18 inches"], ["Bulb", "E26 (LED included)"]]}, "tester_notes": {"value": []}}},
-    },
-    {
-        "id": 1004, "title": "Walnut Cutting Board", "handle": "walnut-cutting-board",
-        "vendor": "Knack Drops", "type": "Kitchen",
-        "price": 72.0, "compare_at_price": 98.0, "available": True, "inventory_quantity": 35,
-        "url": "/products/walnut-cutting-board",
-        "description": "End-grain walnut from a sawmill in Vermont. Oiled with food-grade mineral oil before it ships.",
-        "long_description": "Cut from black walnut harvested in Vermont. End-grain construction.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1690983321709-0eccbcb20d00?w=900&q=85", "alt": "Cutting board"},
-            {"src": "https://images.unsplash.com/photo-1564540586988-aa4e53c3d799?w=900&q=85", "alt": "Cutting board"},
-        ],
-        "metafields": {"knack": {"drop_number": {"value": "001"}, "object_number": {"value": "IV"}, "subtitle": {"value": "End-grain, 12\" × 18\""}, "ship_by": {"value": "May 14"}, "total_stock": {"value": 80}, "specs": {"value": [["Dimensions", "12\" × 18\" × 1.5\""], ["Material", "Black walnut"], ["Made in", "Burlington, VT"]]}, "tester_notes": {"value": []}}},
-    },
-    {
-        "id": 1005, "title": "Damascus Chef Knife", "handle": "damascus-chef-knife",
-        "vendor": "Knack Drops", "type": "Knife",
-        "price": 165.0, "compare_at_price": 240.0, "available": False, "inventory_quantity": 0,
-        "url": "/products/damascus-chef-knife",
-        "description": "67-layer Damascus steel. Rosewood handle. The last chef's knife you'll need to buy.",
-        "long_description": "Forged by a knife maker in Portland, OR.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1690983321709-0eccbcb20d00?w=900&q=85", "alt": "Knife"},
-            {"src": "https://images.unsplash.com/photo-1579805625996-db7b60587362?w=900&q=85", "alt": "Knife side"},
-        ],
-        "metafields": {"knack": {"drop_number": {"value": "001"}, "object_number": {"value": "V"}, "subtitle": {"value": "8\" blade, rosewood handle"}, "ship_by": {"value": "—"}, "total_stock": {"value": 40}, "specs": {"value": [["Blade length", "8 inches"], ["Steel", "67-layer VG-10 Damascus"]]}, "tester_notes": {"value": []}}},
-    },
-    {
-        "id": 1006, "title": "Leather Cover", "handle": "leather-field-notes-cover",
-        "vendor": "Knack Drops", "type": "Stationery",
-        "price": 38.0, "compare_at_price": 55.0, "available": True, "inventory_quantity": 60,
-        "url": "/products/leather-field-notes-cover",
-        "description": "Full-grain leather. Made for Field Notes but works with any 3.5\" × 5.5\" notebook.",
-        "long_description": "Made from a single piece of full-grain Horween leather.",
-        "images": [
-            {"src": "https://images.unsplash.com/photo-1615112638325-8f32071a480e?w=900&q=85", "alt": "Leather cover"},
-            {"src": "https://images.unsplash.com/photo-1668713239048-0746aac1fec1?w=900&q=85", "alt": "Leather cover"},
-        ],
-        "metafields": {"knack": {"drop_number": {"value": "001"}, "object_number": {"value": "VI"}, "subtitle": {"value": "Field notes size, full-grain"}, "ship_by": {"value": "May 14"}, "total_stock": {"value": 100}, "specs": {"value": [["Material", "Full-grain Horween leather"], ["Fits", "3.5\" × 5.5\" notebooks"]]}, "tester_notes": {"value": []}}},
-    },
-]
-
-
-def _build_product(p: Dict[str, Any]) -> Dict[str, Any]:
-    """Add Shopify-shaped helpers to a raw product dict (variants, featured_image, etc.)."""
-    images = p.get("images", [])
-    featured_image = images[0] if images else None
-    variants = [
-        {
-            "id": p["id"] * 10,
-            "title": "Default",
-            "price": p["price"],
-            "compare_at_price": p.get("compare_at_price"),
-            "available": p.get("available", True),
-            "sku": f'KD-{p["handle"][:3].upper()}-{p["id"]}',
-            "inventory_quantity": p.get("inventory_quantity", 0),
-            "barcode": "",
-        }
-    ]
-    return {
-        **p,
-        "featured_image": featured_image,
-        "variants": variants,
-        "selected_or_first_available_variant": variants[0],
-        "selected_variant": variants[0],
-        "first_available_variant": variants[0],
-        "options_with_values": [],
-        "options": [],
-        "tags": ["drop-001", p.get("type", "")],
-        "media": images,
-        "media_count": len(images),
-        "price_min": p["price"],
-        "price_max": p["price"],
-        "price_varies": False,
-        "compare_at_price_max": p.get("compare_at_price"),
-        "compare_at_price_min": p.get("compare_at_price"),
-        "compare_at_price_varies": False,
-        "has_only_default_variant": True,
-    }
-
-
-PRODUCTS = [_build_product(p) for p in PRODUCTS_DATA]
-PRODUCTS_BY_HANDLE = {p["handle"]: p for p in PRODUCTS}
-
-DROP_001 = {
-    "id": 5001,
-    "title": "Drop 001",
-    "handle": "drop-001",
-    "url": "/collections/drop-001",
-    "description": "Six objects to live with. Fired, turned, forged, and cut by people we’ve spoken to. When these are gone, they’re gone.",
-    "products": PRODUCTS,
-    "products_count": len(PRODUCTS),
-    "all_products_count": len(PRODUCTS),
-    "image": PRODUCTS[0]["featured_image"],
-    "metafields": {"knack": {"eyebrow": {"value": "Current drop"}}},
-}
-COLLECTIONS_BY_HANDLE = {"drop-001": DROP_001, "all": DROP_001}
-COLLECTIONS_LIST = [DROP_001]
+# ─── Mock catalog (NoShopify / KnackDrops) ─────────────────────────────────────
+from knack_catalog import (  # noqa: E402
+    PRODUCTS,
+    PRODUCTS_BY_HANDLE,
+    COLLECTIONS_BY_HANDLE,
+    COLLECTIONS_LIST,
+    DROP_001,
+    ALL_COLLECTION,
+    MOCK_CUSTOMER,
+    BLOG,
+    ARTICLE,
+    DEFAULT_DROP,
+)
 
 
 # ─── Section group + JSON template rendering ────────────────────────────────────
@@ -639,14 +511,37 @@ def _render_section_group(group_name: str, extra_globals: Dict[str, Any]) -> str
     return "\n".join(out)
 
 
+_SECTION_RE = re.compile(r"\{%\s*section\s+'([^']+)'\s*%\}")
+
+
 def _render_template_json(template_name: str, extra_globals: Dict[str, Any]) -> str:
     """Render templates/<name>.json by rendering each section in order."""
+    # Customer templates live at templates/customers/<name>.liquid
+    if template_name.startswith("customers/") or template_name.startswith("customers."):
+        name = template_name.split("/", 1)[-1].split(".", 1)[-1]
+        liq = THEME_DIR / "templates" / "customers" / f"{name}.liquid"
+        if liq.exists():
+            src = liq.read_text()
+            # Resolve {% section 'name' %} -> rendered section HTML
+            def _sec_repl(m: re.Match) -> str:
+                stype = m.group(1)
+                return _render_section_liquid(stype, stype, {}, extra_globals)
+            src = _SECTION_RE.sub(_sec_repl, src)
+            src = _shopify_preprocess(src)
+            tpl = _ENV.from_string(src)
+            return tpl.render(**extra_globals)
+        return f"<!-- Missing customer template: {name} -->"
     path = THEME_DIR / "templates" / f"{template_name}.json"
     if not path.exists():
         # try <name>.liquid template (e.g., password)
         liq = THEME_DIR / "templates" / f"{template_name}.liquid"
         if liq.exists():
-            tpl = _ENV.from_string(_shopify_preprocess(liq.read_text()))
+            src = liq.read_text()
+            def _sec_repl(m: re.Match) -> str:
+                stype = m.group(1)
+                return _render_section_liquid(stype, stype, {}, extra_globals)
+            src = _SECTION_RE.sub(_sec_repl, src)
+            tpl = _ENV.from_string(_shopify_preprocess(src))
             return tpl.render(**extra_globals)
         return f"<!-- Missing template: {template_name} -->"
     data = json.loads(path.read_text())
@@ -665,8 +560,9 @@ SECTIONS_TAG_RE = re.compile(r"\{%\s*sections\s+'([^']+)'\s*%\}")
 
 
 def _render_layout(template_name: str, content_for_layout: str, extra_globals: Dict[str, Any]) -> str:
-    """Render layout/theme.liquid, replacing {% sections '…' %} with rendered groups."""
-    layout_src = (THEME_DIR / "layout" / "theme.liquid").read_text()
+    """Render layout/{theme|password}.liquid, replacing {% sections '…' %} with rendered groups."""
+    layout_name = "password" if template_name == "password" else "theme"
+    layout_src = (THEME_DIR / "layout" / f"{layout_name}.liquid").read_text()
 
     # Replace {% sections 'header-group' %} markers with placeholders we then fill
     placeholders: Dict[str, str] = {}
@@ -710,11 +606,9 @@ def render_template(template_name: str, *, page_title: Optional[str] = None,
     elif template_name in ("collection",):
         coll = overrides.get("collection") or DROP_001
         g["collection"] = coll
-        # paginate is handled inline via {% paginate %} tag — python-liquid supports it via custom?
-        # We simulate by ensuring `paginate` object exists with default values.
         page_title = page_title or coll["title"]
     elif template_name in ("page",):
-        page = overrides.get("page") or {"title": "About", "url": "/pages/about", "content": "<p>About Knack Drops — coming soon.</p>"}
+        page = overrides.get("page") or {"title": "About", "url": "/pages/about", "content": "<p>About KnackDrops — a small studio that drops 8\u201320 objects every few weeks. No niche. Just things we'd actually keep.</p>"}
         g["page"] = page
         page_title = page_title or page["title"]
     elif template_name in ("page.contact", "contact"):
@@ -725,19 +619,11 @@ def render_template(template_name: str, *, page_title: Optional[str] = None,
         g["search"] = overrides.get("search") or {"performed": False, "terms": "", "results_count": 0, "results": []}
         page_title = "Search"
     elif template_name == "blog":
-        g["blog"] = overrides.get("blog") or {"title": "Journal", "articles": [
-            {"title": "Why Drop 001", "url": "/blogs/journal/why-drop-001", "published_at": "2026-04-21T00:00:00Z", "excerpt_or_content": "Notes from the maker visits — and why we picked these six objects first.", "content": "<p>Long form content here.</p>"},
-            {"title": "Buying less, keeping more", "url": "/blogs/journal/keeping-more", "published_at": "2026-04-12T00:00:00Z", "excerpt_or_content": "On the math of fewer, better things.", "content": "<p>Long form content here.</p>"},
-        ]}
-        page_title = "Journal"
+        g["blog"] = overrides.get("blog") or BLOG
+        page_title = (g["blog"].get("title") or "Journal")
     elif template_name == "article":
-        g["article"] = overrides.get("article") or {
-            "title": "Why Drop 001",
-            "url": "/blogs/journal/why-drop-001",
-            "published_at": "2026-04-21T00:00:00Z",
-            "content": "<p>The first drop is six objects we visited the makers for. Here are the notes from the visits.</p><p>Made by hand, kept by people who use them.</p>",
-        }
-        page_title = "Why Drop 001"
+        g["article"] = overrides.get("article") or ARTICLE
+        page_title = g["article"].get("title") or "Article"
     elif template_name == "list-collections":
         g["collections"] = COLLECTIONS_LIST
         page_title = "All Drops"
@@ -746,17 +632,36 @@ def render_template(template_name: str, *, page_title: Optional[str] = None,
         page_title = "Cart"
     elif template_name == "404":
         page_title = "Page not found"
+    elif template_name in ("customers/login", "customers.login"):
+        g["customer"] = None
+        page_title = "Sign in"
+    elif template_name in ("customers/register", "customers.register"):
+        g["customer"] = None
+        page_title = "Create an account"
+    elif template_name in ("customers/account", "customers.account"):
+        g["customer"] = MOCK_CUSTOMER
+        page_title = "Account"
+    elif template_name in ("customers/order", "customers.order"):
+        g["customer"] = MOCK_CUSTOMER
+        g["order"] = overrides.get("order") or MOCK_CUSTOMER["orders"][0]
+        page_title = f"Order #{g['order'].get('name', '')}"
+    elif template_name in ("customers/addresses", "customers.addresses"):
+        g["customer"] = MOCK_CUSTOMER
+        page_title = "Addresses"
+    elif template_name in ("customers/reset_password", "customers.reset_password"):
+        g["customer"] = None
+        page_title = "Reset password"
 
     g["cart"] = overrides.get("cart") or cart
-    g["collections"] = COLLECTIONS_BY_HANDLE  # accessible as collections['drop-001']
+    # Don't clobber `collections` if a template (e.g., list-collections) has set it to a list.
+    if "collections" not in g or template_name != "list-collections":
+        g["collections"] = COLLECTIONS_BY_HANDLE  # accessible as collections['drop-001']
     g["all_products"] = {p["handle"]: p for p in PRODUCTS}
-    g["current_drop"] = DROP_001  # fallback used by hero-split + drops-grid sections
-    g["page_title"] = page_title or "Knack Drops"
-    g["page_description"] = page_description or "Curated drops of objects made to last."
+    g["current_drop"] = DROP_001  # fallback used by featured-products + latest-products sections
+    g["page_title"] = page_title or "KnackDrops"
+    g["page_description"] = page_description or "A small studio dropping objects, gadgets and oddities every few weeks."
     g["canonical_url"] = "/" if template_name == "index" else f"/{template_name}"
     g["template"] = {"name": template_name, "directory": "", "suffix": ""}
 
     body = _render_template_json(template_name, g)
-    if template_name == "password":
-        return body  # password page uses its own layout; we render with theme layout still works
     return _render_layout(template_name, body, g)

@@ -21,11 +21,10 @@
   function pad2(n) { n = n|0; return n < 10 ? '0'+n : ''+n; }
   function money(n) { var v = Number(n) || 0; return '$' + v.toFixed(2); }
 
-  /* 1. Theme toggle */
+  /* 1. Theme toggle — light is the DEFAULT (no system-pref fallback) */
   function initTheme() {
     var stored = localStorage.getItem('kd_theme');
-    var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = stored || (system ? 'dark' : 'light');
+    var theme = stored === 'dark' ? 'dark' : 'light';
     setTheme(theme);
     $$('[data-theme-toggle]').forEach(function (btn) { on(btn, 'click', function () { setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'); }); });
   }

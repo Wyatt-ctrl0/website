@@ -1,0 +1,38 @@
+<section style="padding:64px 0"><div class="kd-container" style="max-width:780px">
+  <a class="kd-pdp-back" href="{{ routes.account_url | default: '/account' }}">← Back to account</a>
+  <div class="kd-section-label" style="margin-top:16px"><span class="kd-section-label-index">— Addresses</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,56px);margin-top:12px">Your addresses.</h1>
+  <div style="margin-top:32px;display:grid;grid-template-columns:1fr;gap:16px">
+    {% for address in customer.addresses %}
+      <div class="kd-pdp-detail-card">
+        <div class="kd-pdp-detail-eyebrow">— {% if address.default? %}Default{% else %}Address{% endif %}</div>
+        <p class="kd-pdp-detail-body" style="margin-top:8px">{{ address.first_name }} {{ address.last_name }}<br>{{ address.street }}<br>{{ address.city }}, {{ address.province }} {{ address.zip }}<br>{{ address.country }}</p>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button type="button" class="kd-btn kd-btn-outline kd-btn-mono">Edit</button>
+          <button type="button" class="kd-btn kd-btn-outline kd-btn-mono">Remove</button>
+        </div>
+      </div>
+    {% else %}
+      <div class="kd-empty"><div class="kd-empty-h">No addresses yet.</div><p class="kd-empty-p">Add one to speed up checkout.</p></div>
+    {% endfor %}
+  </div>
+  <h2 class="kd-section-h2" style="font-size:22px;margin-top:48px">Add a new address.</h2>
+  {% form 'customer_address', customer.new_address %}
+    <div class="kd-form-stack" style="margin-top:24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="kd-form-label" for="addr-first">First name</label><input id="addr-first" type="text" name="address[first_name]" class="kd-input" style="margin-top:6px"></div>
+        <div><label class="kd-form-label" for="addr-last">Last name</label><input id="addr-last" type="text" name="address[last_name]" class="kd-input" style="margin-top:6px"></div>
+      </div>
+      <div><label class="kd-form-label" for="addr-street">Street</label><input id="addr-street" type="text" name="address[address1]" class="kd-input" style="margin-top:6px"></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px">
+        <div><label class="kd-form-label" for="addr-city">City</label><input id="addr-city" type="text" name="address[city]" class="kd-input" style="margin-top:6px"></div>
+        <div><label class="kd-form-label" for="addr-province">State</label><input id="addr-province" type="text" name="address[province]" class="kd-input" style="margin-top:6px"></div>
+        <div><label class="kd-form-label" for="addr-zip">ZIP</label><input id="addr-zip" type="text" name="address[zip]" class="kd-input" style="margin-top:6px"></div>
+      </div>
+      <button type="submit" class="kd-btn kd-btn-primary kd-btn-mono" style="align-self:flex-start;height:48px">Save address</button>
+    </div>
+  {% endform %}
+</div></section>
+{% schema %}
+{"name":"Addresses main","settings":[]}
+{% endschema %}

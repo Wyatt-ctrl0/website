@@ -18,6 +18,12 @@ const TEMPLATES = [
   { key: "page", label: "Page (CMS)", template: "page" },
   { key: "404", label: "404", template: "404" },
   { key: "password", label: "Password", template: "password" },
+  { key: "customers.login", label: "Sign in", template: "customers.login" },
+  { key: "customers.register", label: "Register", template: "customers.register" },
+  { key: "customers.account", label: "Account", template: "customers.account" },
+  { key: "customers.order", label: "Order", template: "customers.order" },
+  { key: "customers.addresses", label: "Addresses", template: "customers.addresses" },
+  { key: "customers.reset_password", label: "Reset password", template: "customers.reset_password" },
 ];
 
 const DEVICES = [
@@ -36,14 +42,14 @@ function TopBar({ onDownload, onShowInstall, onShowCheck }) {
     <header className="kn-topbar">
       <div className="kn-topbar-left">
         <svg className="kn-logo" width="28" height="28" viewBox="0 0 100 100" fill="none">
-          <path d="M 50 6 C 76 18 87 35 87 52 L 50 94 L 13 52 C 13 35 24 18 50 6 Z" stroke="#d4ff4a" strokeWidth="6" strokeLinejoin="round"/>
-          <circle cx="50" cy="40" r="8" stroke="#d4ff4a" strokeWidth="6"/>
-          <line x1="50" y1="48" x2="50" y2="74" stroke="#d4ff4a" strokeWidth="6"/>
-          <path d="M 39 64 L 50 76 L 61 64" stroke="#d4ff4a" strokeWidth="6"/>
+          <path d="M 50 6 C 76 18 87 35 87 52 L 50 94 L 13 52 C 13 35 24 18 50 6 Z" stroke="#C9A227" strokeWidth="6" strokeLinejoin="round"/>
+          <circle cx="50" cy="40" r="8" stroke="#C9A227" strokeWidth="6"/>
+          <line x1="50" y1="48" x2="50" y2="74" stroke="#C9A227" strokeWidth="6"/>
+          <path d="M 39 64 L 50 76 L 61 64" stroke="#C9A227" strokeWidth="6"/>
         </svg>
         <div>
-          <div className="kn-eyebrow">Knack Drops · Shopify Theme</div>
-          <div className="kn-title">Theme Preview & Builder</div>
+          <div className="kn-eyebrow">KnackDrops · Shopify Theme</div>
+          <div className="kn-title">Theme Preview &amp; Builder</div>
         </div>
       </div>
       <div className="kn-topbar-right">
@@ -51,7 +57,7 @@ function TopBar({ onDownload, onShowInstall, onShowCheck }) {
           <span className="kn-dot kn-dot-ok" /> Compatibility
         </button>
         <button className="kn-btn-ghost" onClick={onShowInstall} data-testid="btn-install">Install instructions</button>
-        <a className="kn-btn-primary" href={`${API}/theme.zip`} download="knack-drops-theme.zip" data-testid="btn-download">
+        <a className="kn-btn-primary" href={`${API}/theme.zip`} download="knackdrops-theme.zip" data-testid="btn-download">
           Download theme.zip
         </a>
       </div>

@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "main-contact", "settings": { "heading": "Say hello.", "subtext": "A real person reads these. We reply within 48 hours, usually faster." } }
+  },
+  "order": ["main"]
+}

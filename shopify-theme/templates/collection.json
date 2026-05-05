@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "main-collection", "settings": { "cats_csv": "Home Goods,Small Objects,Tech,Outdoor" } }
+  },
+  "order": ["main"]
+}

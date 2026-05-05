@@ -1,0 +1,12 @@
+<article style="padding:64px 0"><div class="kd-container" style="max-width:760px">
+  <a class="kd-pdp-back" href="/blogs/journal">← Back to journal</a>
+  <div class="kd-section-label" style="margin-top:16px"><span class="kd-section-label-index">— {{ article.published_at | date: '%b %-d, %Y' }}</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,60px);margin-top:12px">{{ article.title }}</h1>
+  {% if article.image %}<div style="margin-top:32px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)"><img src="{{ article.image | image_url: width: 1400 }}" alt="{{ article.title | escape }}" style="width:100%;display:block"></div>{% endif %}
+  <div class="kd-rte" style="margin-top:32px;font-family:var(--font-serif);font-size:18px;line-height:1.7;color:var(--fg)">{{ article.content }}</div>
+  <hr style="margin:48px 0">
+  <p class="kd-mono" style="font-size:11px;text-transform:uppercase;letter-spacing:0.18em;color:var(--fg-2)">— {{ article.author | default: 'KnackDrops Team' }}</p>
+</div></article>
+{% schema %}
+{"name":"Article main","settings":[]}
+{% endschema %}

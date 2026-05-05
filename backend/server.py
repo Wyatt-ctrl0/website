@@ -45,7 +45,7 @@ db = client[db_name]
 THEME_DIR = Path(os.environ.get("THEME_DIR", "/app/shopify-theme"))
 
 # Import after env so THEME_DIR is set
-from shopify_renderer import render_template, PRODUCTS, PRODUCTS_BY_HANDLE, DROP_001  # noqa: E402
+from shopify_renderer import render_template, PRODUCTS, PRODUCTS_BY_HANDLE, DROP_001, COLLECTIONS_BY_HANDLE  # noqa: E402
 
 app = FastAPI(title="Knack Drops Shopify Preview")
 api = APIRouter(prefix="/api")
@@ -57,6 +57,9 @@ logging.basicConfig(level=logging.INFO)
 SAFE_TEMPLATES = {
     "index", "product", "collection", "cart", "page", "page.contact", "search",
     "404", "blog", "article", "list-collections", "password",
+    # Customer (account) templates — use dot-aliases in URLs to avoid path conflicts
+    "customers.login", "customers.register", "customers.account",
+    "customers.order", "customers.addresses", "customers.reset_password",
 }
 
 
@@ -82,15 +85,18 @@ async def cart_get(request: Request):
 
 # ─── Preview rendering ──────────────────────────────────────────────────────────
 @api.get("/preview/{template}")
-async def preview(template: str, handle: Optional[str] = None):
-    """Render a Shopify template via the in-process Liquid renderer."""
+async def preview(template: str, handle: Optional[str] = None, collection: Optional[str] = None):
+    """Render a Shopify template via the in-process Liquid renderer.
+
+    Supports customer/* templates via dot-style aliases (e.g. `customers.login`).
+    """
     if template not in SAFE_TEMPLATES:
         raise HTTPException(status_code=404, detail=f"Unknown template '{template}'")
     overrides: Dict[str, Any] = {}
     if template == "product":
         overrides["product"] = PRODUCTS_BY_HANDLE.get(handle) or PRODUCTS[0]
     elif template == "collection":
-        overrides["collection"] = DROP_001
+        overrides["collection"] = COLLECTIONS_BY_HANDLE.get(collection or "drop-001", DROP_001)
     elif template == "search":
         overrides["search"] = {"performed": False, "terms": "", "results_count": 0, "results": []}
     try:

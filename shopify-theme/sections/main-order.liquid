@@ -1,0 +1,23 @@
+<section style="padding:64px 0"><div class="kd-container" style="max-width:920px">
+  <a class="kd-pdp-back" href="{{ routes.account_url | default: '/account' }}">← Back to account</a>
+  <div class="kd-section-label" style="margin-top:16px"><span class="kd-section-label-index">— Order</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(32px,4.5vw,48px);margin-top:12px">Order #{{ order.name | default: '0001' }}</h1>
+  <p class="kd-mono" style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--fg-2);margin-top:8px">Placed {{ order.created_at | date: '%b %-d, %Y' | default: '—' }} · {{ order.financial_status | default: 'paid' }}</p>
+  {% if order.line_items %}
+    <table class="kd-cart-table" style="margin-top:32px"><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>
+      {% for item in order.line_items %}
+        <tr><td><div class="kd-cart-prod"><img src="{{ item.image | image_url: width: 200 }}" alt=""><div><span class="kd-product-name">{{ item.title }}</span><div class="kd-product-cat" style="margin-top:4px">— {{ item.variant_title | default: 'Default' }}</div></div></div></td><td><span class="kd-mono" style="font-size:12px">{{ item.quantity }}</span></td><td><span class="kd-mono" style="font-size:12px">{{ item.line_price | money_without_trailing_zeros }}</span></td></tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="kd-pdp-detail-body" style="margin-top:32px;font-style:italic">This order has no items yet.</p>
+  {% endif %}
+  <div class="kd-cart-totals" style="max-width:420px;margin-left:auto">
+    <div class="kd-sheet-row"><span class="lbl">Subtotal</span><span class="val">{{ order.subtotal_price | money_without_trailing_zeros | default: '$0' }}</span></div>
+    <div class="kd-sheet-row"><span class="lbl">Shipping</span><span class="val">{{ order.shipping_price | money_without_trailing_zeros | default: 'Free' }}</span></div>
+    <div class="kd-sheet-row is-total"><span class="lbl">Total</span><span class="val">{{ order.total_price | money_without_trailing_zeros | default: '$0' }}</span></div>
+  </div>
+</div></section>
+{% schema %}
+{"name":"Order main","settings":[]}
+{% endschema %}

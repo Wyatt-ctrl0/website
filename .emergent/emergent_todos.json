@@ -1,34 +1,50 @@
 [
   {
-    "content": "Wipe old sections/snippets/templates (rebuild for NoShopify design)",
+    "content": "Force light mode default (theme.liquid inline + theme.js)",
+    "status": "completed"
+  },
+  {
+    "content": "Generate all storefront template JSONs",
+    "status": "completed"
+  },
+  {
+    "content": "Generate customer Liquid templates (login, register, account, order, addresses, reset_password)",
+    "status": "completed"
+  },
+  {
+    "content": "Generate missing main-* sections",
+    "status": "completed"
+  },
+  {
+    "content": "Verify animation-safety: products visible by default in CSS",
+    "status": "completed"
+  },
+  {
+    "content": "Update shopify_renderer.py mock catalog (4 categories, 28 NoShopify products + DEFAULT_DROP)",
+    "status": "completed"
+  },
+  {
+    "content": "Update server.py SAFE_TEMPLATES + customer template render path",
+    "status": "completed"
+  },
+  {
+    "content": "Expand Shopify-tag preprocessor for new {% form %} variants in customer pages",
+    "status": "completed"
+  },
+  {
+    "content": "Add customer/login/register/etc tabs to React preview shell App.js",
+    "status": "completed"
+  },
+  {
+    "content": "Smoke test all preview routes via curl (HTTP 200, no Liquid errors)",
+    "status": "completed"
+  },
+  {
+    "content": "Run testing_agent_v3 for E2E + visual fidelity",
     "status": "in_progress"
   },
   {
-    "content": "Build new theme.css + theme.js (light default + dark toggle, vanilla IntersectionObserver with products visible by default)",
-    "status": "pending"
-  },
-  {
-    "content": "Build new sections (header, footer, hero-aurora, featured-products, pull-quote, categories-grid, latest-products, main-*)",
-    "status": "pending"
-  },
-  {
-    "content": "Build new snippets (product-card, category-tile, section-label, css-variables, icons)",
-    "status": "pending"
-  },
-  {
-    "content": "Build new templates JSON + customers login/register liquid",
-    "status": "pending"
-  },
-  {
-    "content": "Update mock data in shopify_renderer.py (5 categories, 20 products)",
-    "status": "pending"
-  },
-  {
-    "content": "Update frontend chrome (Sign in tab + slug-based product picker)",
-    "status": "pending"
-  },
-  {
-    "content": "Test end-to-end with testing_agent_v3 + fix issues",
-    "status": "pending"
+    "content": "Verify theme.zip download + theme tree",
+    "status": "completed"
   }
 ]

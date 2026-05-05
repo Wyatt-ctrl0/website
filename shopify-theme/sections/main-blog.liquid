@@ -1,0 +1,20 @@
+<section style="padding:64px 0"><div class="kd-container">
+  <div class="kd-section-label"><span class="kd-section-label-index">— Journal</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,60px);margin-top:12px">{{ blog.title | default: 'Journal' }}</h1>
+  <p class="kd-pullquote" style="margin-top:12px;font-size:18px">Notes from maker visits, drop logic, and the things we noticed along the way.</p>
+  <div style="margin-top:48px;display:grid;grid-template-columns:1fr;gap:32px">
+    {% for article in blog.articles %}
+      <article class="kd-pdp-detail-card" data-reveal>
+        <div class="kd-pdp-detail-eyebrow">— {{ article.published_at | date: '%b %-d, %Y' }}</div>
+        <h2 class="kd-pdp-detail-h2" style="font-size:28px;margin-top:8px"><a href="{{ article.url }}" style="text-decoration:none">{{ article.title }}</a></h2>
+        <p class="kd-pdp-detail-body" style="margin-top:12px">{{ article.excerpt_or_content | strip_html | truncatewords: 40 }}</p>
+        <a class="kd-link-arrow" href="{{ article.url }}" style="margin-top:16px;display:inline-block">Read more →</a>
+      </article>
+    {% else %}
+      <div class="kd-empty"><div class="kd-empty-h">No posts yet.</div><p class="kd-empty-p">Check back when the next drop launches.</p></div>
+    {% endfor %}
+  </div>
+</div></section>
+{% schema %}
+{"name":"Blog main","settings":[]}
+{% endschema %}

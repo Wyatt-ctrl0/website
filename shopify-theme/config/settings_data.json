@@ -1,27 +1,28 @@
 {
   "current": {
-    "color_bg": "#0a0a0a",
-    "color_bg_alt": "#0e0e0e",
-    "color_bg_dark": "#000000",
-    "color_text": "#ffffff",
-    "color_text_2": "#d4d4d4",
-    "color_text_3": "#888888",
-    "color_accent": "#d4ff4a",
-    "font_display": "archivo_black_n4",
-    "font_body": "assistant_n4",
+    "color_bg": "#FAF7F0",
+    "color_bg_dark": "#0A0A0A",
+    "color_ochre": "#C9A227",
+    "color_clay": "#B07A5A",
+    "color_olive": "#6E7A4E",
+    "radius": "0.625rem",
+    "font_display": "space_grotesk_n7",
+    "font_body": "inter_n4",
     "page_width": 1280,
     "cart_drawer_enabled": true,
-    "free_shipping_threshold": 40,
+    "free_shipping_threshold": 75,
     "drop_number": "001",
     "drop_year": "2026",
-    "drop_end_iso": "2026-05-14T23:59:59Z",
+    "drop_end_iso": "2026-06-14T23:59:59Z",
     "social_instagram": "",
     "social_twitter": ""
   },
   "presets": {
-    "Knack Drops (default)": {
-      "color_bg": "#0a0a0a",
-      "color_accent": "#d4ff4a"
+    "KnackDrops (light default)": {
+      "color_bg": "#FAF7F0",
+      "color_ochre": "#C9A227",
+      "color_clay": "#B07A5A",
+      "color_olive": "#6E7A4E"
     }
   }
 }

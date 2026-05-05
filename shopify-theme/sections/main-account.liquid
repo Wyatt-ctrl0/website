@@ -1,0 +1,39 @@
+<section style="padding:64px 0"><div class="kd-container">
+  <div class="kd-section-label"><span class="kd-section-label-index">— Account</span></div>
+  <h1 class="kd-section-h2" style="font-size:clamp(36px,5vw,56px);margin-top:12px">Welcome back{% if customer.first_name %}, {{ customer.first_name }}{% endif %}.</h1>
+  <div style="display:grid;grid-template-columns:1fr;gap:24px;margin-top:40px" class="kd-account-grid">
+    <section class="kd-pdp-detail-card">
+      <div class="kd-pdp-detail-eyebrow">— Recent orders</div>
+      <h2 class="kd-pdp-detail-h2" style="font-size:22px">Your orders.</h2>
+      {% if customer.orders.size > 0 %}
+        <table class="kd-cart-table" style="margin-top:16px"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>
+          {% for order in customer.orders %}
+            <tr>
+              <td><a href="{{ order.customer_url }}" class="kd-product-name">#{{ order.name }}</a></td>
+              <td><span class="kd-mono" style="font-size:12px">{{ order.created_at | date: '%b %-d, %Y' }}</span></td>
+              <td><span class="kd-mono" style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--kd-ochre)">{{ order.financial_status }}</span></td>
+              <td><span class="kd-mono" style="font-size:12px">{{ order.total_price | money_without_trailing_zeros }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody></table>
+      {% else %}
+        <p class="kd-pdp-detail-body" style="font-style:italic;margin-top:8px">No orders yet. <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" style="text-decoration:underline">Browse the drop →</a></p>
+      {% endif %}
+    </section>
+    <section class="kd-pdp-detail-card">
+      <div class="kd-pdp-detail-eyebrow">— Account</div>
+      <h2 class="kd-pdp-detail-h2" style="font-size:22px">Profile.</h2>
+      <ul class="kd-pdp-meta" style="margin-top:16px">
+        <li>· Email — {{ customer.email | default: 'your@email.com' }}</li>
+        <li>· Default address — {% if customer.default_address %}{{ customer.default_address.street }}, {{ customer.default_address.city }}{% else %}<a href="{{ routes.account_addresses_url | default: '/account/addresses' }}" style="text-decoration:underline">Add one →</a>{% endif %}</li>
+      </ul>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px">
+        <a class="kd-btn kd-btn-outline kd-btn-mono" href="{{ routes.account_addresses_url | default: '/account/addresses' }}">Manage addresses</a>
+        <a class="kd-btn kd-btn-outline kd-btn-mono" href="{{ routes.account_logout_url | default: '/account/logout' }}">Sign out</a>
+      </div>
+    </section>
+  </div>
+</div></section>
+{% schema %}
+{"name":"Account main","settings":[]}
+{% endschema %}

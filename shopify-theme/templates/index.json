@@ -1,0 +1,10 @@
+{
+  "sections": {
+    "hero": { "type": "hero-aurora", "settings": { "tag": "LIVE NOW", "title": "Objects for Mornings", "tagline": "Own fewer things. Own better things.", "primary_label": "Shop the drop", "primary_url": "/collections/all", "secondary_label": "What is Knack?", "secondary_url": "/pages/about" } },
+    "featured": { "type": "featured-products", "settings": { "eyebrow_index": "001", "eyebrow": "Featured in this drop", "heading": "Hand-picked<br>for the curious.", "limit": 8, "cta_label": "View all", "cta_url": "/collections/all" } },
+    "pull-quote": { "type": "pull-quote", "settings": { "eyebrow_index": "002", "quote": "Own fewer things. Own better things.", "attribution": "The Knack Manifesto" } },
+    "categories": { "type": "categories-grid", "settings": { "eyebrow_index": "003", "eyebrow": "Shop by mood, not by aisle", "heading": "Drift between aisles." }, "blocks": { "t1": { "type": "tile", "settings": { "label": "Home Goods", "image": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1400&q=80", "url": "/collections/home-goods", "size": "lg", "col_span": "7" } }, "t2": { "type": "tile", "settings": { "label": "Small Objects", "image": "https://images.unsplash.com/photo-1607083206968-13611e3d76db?auto=format&fit=crop&w=1400&q=80", "url": "/collections/small-objects", "size": "md", "col_span": "5" } }, "t3": { "type": "tile", "settings": { "label": "Tech", "image": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=80", "url": "/collections/tech", "size": "md", "col_span": "5" } }, "t4": { "type": "tile", "settings": { "label": "Outdoor", "image": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1400&q=80", "url": "/collections/outdoor", "size": "lg", "col_span": "12" } } }, "block_order": ["t1", "t2", "t3", "t4"] },
+    "latest": { "type": "latest-products", "settings": { "eyebrow_index": "004", "eyebrow": "Latest additions", "heading": "Fresh off the desk.", "limit": 8 } }
+  },
+  "order": ["hero", "featured", "pull-quote", "categories", "latest"]
+}

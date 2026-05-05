@@ -13,7 +13,7 @@
     {% render 'css-variables' %}
     {{ 'theme.css' | asset_url | stylesheet_tag }}
     {{ content_for_header }}
-    <script>(function(){try{var t=localStorage.getItem('kd_theme');var s=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var x=t||(s?'dark':'light');if(x==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
+    <script>(function(){try{var t=localStorage.getItem('kd_theme');if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
   </head>
   <body class="template-{{ template | default: 'index' | handle }}">
     <a class="kd-skip" href="#MainContent">Skip to content</a>
