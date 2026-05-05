@@ -1,0 +1,26 @@
+[
+  {
+    "content": "Phase 1: Skip POC (python-liquid verified working already)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2a-f: Theme + backend (renderer, preview, zip, tree, cart endpoints)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2g: Frontend — preview UI shell (tabs, iframe, file browser, download, install modal, compat panel)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2 fix: drops-grid, hero-split, product-card, stock-status, main-product Liquid blocks rewritten to work with python-liquid quirks",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2h: End-to-end testing via testing_agent_v3 (all preview pages render, zip downloads, file tree works)",
+    "status": "in_progress"
+  },
+  {
+    "content": "Phase 2i: Fix issues + deliver",
+    "status": "pending"
+  }
+]

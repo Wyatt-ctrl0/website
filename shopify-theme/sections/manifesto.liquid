@@ -1,0 +1,23 @@
+{%- comment -%} Manifesto block (centered) {%- endcomment -%}
+<section class="manifesto-section" id="{{ section.settings.anchor | default: 'manifesto' }}" data-reveal>
+  <div class="container">
+    <div class="manifesto-inner">
+      <div class="mono-label-wide">— {{ section.settings.eyebrow | default: 'A small manifesto' }}</div>
+      <h2 class="manifesto-h">{{ section.settings.heading | default: 'We hate selling junk.<br>So we don’t.' }}</h2>
+      <p class="manifesto-p">{{ section.settings.body | default: 'Most stores want you to buy more. We want you to buy less, and to keep what you do buy. Drops are small on purpose. When this one’s gone, the next one will be different — and worth its place too.' }}</p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Manifesto",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "manifesto" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A small manifesto" },
+    { "type": "text", "id": "heading", "label": "Heading (HTML for line breaks)", "default": "We hate selling junk.<br>So we don’t." },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "Most stores want you to buy more. We want you to buy less, and to keep what you do buy. Drops are small on purpose. When this one’s gone, the next one will be different — and worth its place too." }
+  ],
+  "presets": [{ "name": "Manifesto" }]
+}
+{% endschema %}

@@ -1,0 +1,32 @@
+{%- comment -%}
+  product-card.liquid
+  Expects: product (a Shopify product drape). Derives drop number/object from
+  product tags or metafields when present; otherwise falls back to section setting.
+{%- endcomment -%}
+{% assign drop_num = product.metafields.knack.drop_number.value | default: settings.drop_number | default: '001' %}
+{% assign obj_num = product.metafields.knack.object_number.value | default: '' %}
+{% if product.metafields.knack.subtitle.value %}
+  {% assign subtitle = product.metafields.knack.subtitle.value %}
+{% else %}
+  {% assign subtitle = product.description | strip_html | truncate: 60 %}
+{% endif %}
+{% assign available = product.available %}
+<a href="{{ product.url }}" class="product-card" data-reveal>
+  <div class="card-img-wrap">
+    {% if product.featured_image %}
+      <img src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="900" height="900">
+    {% endif %}
+    {% render 'stock-status', product: product %}
+  </div>
+  <div class="card-body">
+    <div class="card-drop-tag">Drop {{ drop_num }}{% if obj_num != '' %} · Object {{ obj_num }}{% endif %}</div>
+    <div class="card-name">{{ product.title }}</div>
+    <div class="card-subtitle">{{ subtitle }}</div>
+    <div class="card-price-row">
+      <span class="card-price">{{ product.price | money_without_trailing_zeros }}</span>
+      {% if product.compare_at_price and product.compare_at_price > product.price %}
+        <span class="card-was">{{ product.compare_at_price | money_without_trailing_zeros }}</span>
+      {% endif %}
+    </div>
+  </div>
+</a>

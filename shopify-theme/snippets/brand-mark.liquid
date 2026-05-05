@@ -1,0 +1,14 @@
+{%- comment -%}
+  Renders the Knack Drops brand mark as inline SVG.
+  Parameters:
+    size   (int, default 32)
+    stroke (int, default 5)
+{%- endcomment -%}
+{%- assign _size = size | default: 32 -%}
+{%- assign _stroke = stroke | default: 5 -%}
+<svg class="brand-mark" width="{{ _size }}" height="{{ _size }}" viewBox="0 0 100 100" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 50 6 C 76 18 87 35 87 52 L 50 94 L 13 52 C 13 35 24 18 50 6 Z" stroke="currentColor" stroke-width="{{ _stroke }}" stroke-linejoin="round"/>
+  <circle cx="50" cy="40" r="8" stroke="currentColor" stroke-width="{{ _stroke }}"/>
+  <line x1="50" y1="48" x2="50" y2="74" stroke="currentColor" stroke-width="{{ _stroke }}" stroke-linecap="square"/>
+  <path d="M 39 64 L 50 76 L 61 64" stroke="currentColor" stroke-width="{{ _stroke }}" stroke-linejoin="miter" stroke-linecap="square"/>
+</svg>

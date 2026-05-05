@@ -1,0 +1,22 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer-newsletter": {
+      "type": "footer-newsletter",
+      "blocks": {
+        "shop": {
+          "type": "link_column",
+          "settings": { "heading": "SHOP" }
+        },
+        "company": {
+          "type": "link_column",
+          "settings": { "heading": "COMPANY" }
+        }
+      },
+      "block_order": ["shop", "company"],
+      "settings": {}
+    }
+  },
+  "order": ["footer-newsletter"]
+}

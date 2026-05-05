@@ -1,0 +1,86 @@
+{
+  "general": {
+    "search": {
+      "title": "Search",
+      "placeholder": "Search products…",
+      "submit": "Search",
+      "no_results_html": "No results found for <strong>\"{{ terms }}\"</strong>. Try different keywords or browse the current drop."
+    },
+    "password_page": {
+      "login_form_heading": "Enter store password",
+      "login_form_password_label": "Password",
+      "login_form_password_placeholder": "Your password",
+      "login_form_submit": "Enter",
+      "signup_form_heading": "Join the list",
+      "signup_form_email_placeholder": "you@example.com",
+      "signup_form_submit": "Submit",
+      "admin_link_html": "Are you the store owner? <a href=\"/admin\">Log in here</a>"
+    },
+    "404": {
+      "title": "Page not found",
+      "subtext": "The thing you were looking for isn’t here.",
+      "link": "Back to the drop →"
+    },
+    "meta": {
+      "tags": "Tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    }
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "close": "Close",
+    "open_cart": "Open cart",
+    "open_menu": "Open menu"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "sold_out": "Sold out",
+      "sale": "Sale",
+      "quantity": "Quantity",
+      "increase_quantity": "Increase quantity",
+      "decrease_quantity": "Decrease quantity",
+      "description": "Description",
+      "specs": "Specs",
+      "tester_notes": "Tester Notes",
+      "sku": "SKU",
+      "stock": {
+        "in_stock": "In Stock",
+        "almost_out": "Almost Out",
+        "running_out": "Running Out",
+        "sold_out": "Out of Stock"
+      }
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your Cart",
+      "empty": "Your cart is empty.",
+      "continue_shopping": "Continue shopping",
+      "checkout": "Checkout →",
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "remove": "Remove",
+      "free_shipping_progress": "{{ amount }} away from free shipping",
+      "free_shipping_done": "✓ You've got free shipping"
+    }
+  },
+  "newsletter": {
+    "label": "— JOIN THE LIST",
+    "heading": "GET THE NEXT DROP.",
+    "subtext": "One email when a drop goes live. Never more.",
+    "placeholder": "you@domain.com",
+    "submit": "JOIN",
+    "success": "YOU'RE IN."
+  },
+  "contact": {
+    "form": {
+      "heading": "SAY HELLO.",
+      "subtext": "A real person reads these. We reply within 48 hours, usually faster.",
+      "email": "Your email",
+      "message": "Your message",
+      "send": "SEND →",
+      "success": "Message sent."
+    }
+  }
+}

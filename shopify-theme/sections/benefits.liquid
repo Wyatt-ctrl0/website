@@ -1,0 +1,44 @@
+{%- comment -%} Benefits grid — 4 columns of numbered text {%- endcomment -%}
+<section class="benefits-section" data-reveal>
+  <div class="container">
+    <div class="benefits-grid">
+      {% for block in section.blocks %}
+        <div class="benefit-item" {{ block.shopify_attributes }}>
+          <div class="benefit-num">{{ block.settings.number }}</div>
+          <div class="benefit-title">{{ block.settings.title }}</div>
+          <div class="benefit-desc">{{ block.settings.text }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Benefits",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "01." },
+        { "type": "text", "id": "title", "label": "Title (HTML for line breaks)", "default": "Curated<br>not endless" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "One drop at a time. We say no to almost everything." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Benefits",
+      "blocks": [
+        { "type": "benefit", "settings": { "number": "01.", "title": "Curated<br>not endless", "text": "One drop at a time. We say no to almost everything." } },
+        { "type": "benefit", "settings": { "number": "02.", "title": "No<br>restocks", "text": "When a drop sells out, it stays sold out. New drop, new objects." } },
+        { "type": "benefit", "settings": { "number": "03.", "title": "Made<br>to last", "text": "Things picked for the years they’ll last, not the trends they’re in." } },
+        { "type": "benefit", "settings": { "number": "04.", "title": "Fair<br>prices", "text": "What it costs to make it well. No brand-tax markup." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

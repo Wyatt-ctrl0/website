@@ -1,0 +1,25 @@
+{%- comment -%} Blog (Journal) listing {%- endcomment -%}
+<section class="page-section">
+  <div class="container" style="padding:64px 32px">
+    <div class="mono-label-wide">— JOURNAL</div>
+    <h1 style="font-family:var(--font-display);font-size:clamp(36px,4.5vw,60px);line-height:0.95;letter-spacing:-0.035em;text-transform:uppercase;margin:0 0 36px">{{ blog.title }}</h1>
+    <div class="journal-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px">
+      {% for article in blog.articles %}
+        <a href="{{ article.url }}" class="journal-card" style="display:block;background:var(--bg-alt);border:1px solid var(--border);padding:24px;color:inherit">
+          <div class="mono-label" style="margin-bottom:10px">{{ article.published_at | date: '%b %d, %Y' }}</div>
+          <h2 style="font-family:var(--font-display);font-size:22px;text-transform:uppercase;letter-spacing:-0.015em;margin:0 0 12px;line-height:1.15">{{ article.title }}</h2>
+          <p style="font-size:13.5px;line-height:1.6;color:var(--text-3)">{{ article.excerpt_or_content | strip_html | truncate: 140 }}</p>
+        </a>
+      {% else %}
+        <div class="no-reviews">No articles published yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Blog main",
+  "settings": []
+}
+{% endschema %}

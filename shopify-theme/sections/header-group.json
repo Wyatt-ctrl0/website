@@ -1,0 +1,10 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement": { "type": "announcement-bar", "settings": {} },
+    "header": { "type": "header", "settings": {} },
+    "promo-modal": { "type": "promo-modal", "settings": { "enabled": true } }
+  },
+  "order": ["announcement", "header", "promo-modal"]
+}

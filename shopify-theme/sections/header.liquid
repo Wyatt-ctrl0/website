@@ -1,0 +1,32 @@
+{%- comment -%} Sticky header with logo + nav + cart {%- endcomment -%}
+<nav class="site-nav" role="navigation" aria-label="Primary">
+  <div class="container nav-row">
+    <a href="{{ routes.root_url }}" class="nav-logo" aria-label="{{ shop.name }} home">
+      <span class="nav-logo-mark">{% render 'brand-mark', size: 28, stroke: 5.5 %}</span>
+      <span class="nav-logo-word">{{ shop.name | downcase }}</span>
+    </a>
+    <div class="nav-links">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {% else %}
+        <a href="{{ routes.root_url }}">Drop 001</a>
+        <a href="{{ routes.all_products_collection_url }}">Past Drops</a>
+        <a href="/pages/about">About</a>
+        <a href="/pages/contact">Contact</a>
+      {% endfor %}
+    </div>
+    <button class="nav-cart" type="button" data-open-cart aria-label="Open cart">
+      CART (<span data-cart-count>{{ cart.item_count | default: 0 }}</span>)
+    </button>
+  </div>
+</nav>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
+  ],
+  "presets": [{ "name": "Header" }]
+}
+{% endschema %}

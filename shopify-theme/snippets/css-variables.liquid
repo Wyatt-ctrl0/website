@@ -1,0 +1,29 @@
+{%- comment -%}
+  Injects theme-setting–driven CSS variables so merchants can recolor from the editor
+  without forking the CSS.
+{%- endcomment -%}
+<style id="theme-css-vars">
+  :root {
+    --bg: {{ settings.color_bg | default: '#0a0a0a' }};
+    --bg-alt: {{ settings.color_bg_alt | default: '#0e0e0e' }};
+    --bg-dark: {{ settings.color_bg_dark | default: '#000000' }};
+    --text: {{ settings.color_text | default: '#ffffff' }};
+    --text-2: {{ settings.color_text_2 | default: '#d4d4d4' }};
+    --text-3: {{ settings.color_text_3 | default: '#888888' }};
+    --accent: {{ settings.color_accent | default: '#d4ff4a' }};
+    --page-width: {{ settings.page_width | default: 1280 }}px;
+    --free-ship-threshold: {{ settings.free_shipping_threshold | default: 40 }};
+  }
+  .container { max-width: var(--page-width); }
+</style>
+<script>
+  window.KNACK = window.KNACK || {};
+  window.KNACK.settings = {
+    dropNumber: {{ settings.drop_number | default: '001' | json }},
+    dropYear: {{ settings.drop_year | default: '2026' | json }},
+    dropEndISO: {{ settings.drop_end_iso | default: '2026-05-14T23:59:59Z' | json }},
+    freeShipThreshold: {{ settings.free_shipping_threshold | default: 40 | json }},
+    cartDrawerEnabled: {{ settings.cart_drawer_enabled | default: true | json }},
+    moneyFormat: {{ shop.money_format | default: '${{ amount }}' | json }}
+  };
+</script>

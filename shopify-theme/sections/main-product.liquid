@@ -1,0 +1,169 @@
+{%- comment -%} PDP — gallery, info, qty, add-to-cart, tabs, trust strip {%- endcomment -%}
+{% assign drop_num = product.metafields.knack.drop_number.value | default: settings.drop_number | default: '001' %}
+{% assign obj_num = product.metafields.knack.object_number.value | default: 'I' %}
+{% assign sourcing = product.metafields.knack.sourcing.value %}
+{% assign tester_notes = product.metafields.knack.tester_notes.value %}
+{% assign ship_by = product.metafields.knack.ship_by.value | default: 'May 14' %}
+{% assign sub = product.metafields.knack.subtitle.value | default: '' %}
+{% assign current = product.selected_or_first_available_variant %}
+<div class="container">
+  <div class="crumbs">
+    <a class="crumb-link" href="{{ routes.root_url }}">Home</a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-link">Drop {{ drop_num }}</span>
+    <span class="crumb-sep">/</span>
+    <span style="color:#fff">{{ product.title }}</span>
+  </div>
+</div>
+
+<div class="pdp-fold">
+  <div class="container">
+    <div class="fold-row">
+      <div class="gallery-wrap">
+        <div class="gallery-thumbs">
+          {% for img in product.images %}
+            <div class="gallery-thumb{% if forloop.first %} active{% endif %}" data-gallery-thumb data-src="{{ img | image_url: width: 1200 }}">
+              <img src="{{ img | image_url: width: 200 }}" alt="{{ product.title | escape }} view {{ forloop.index }}">
+            </div>
+          {% endfor %}
+        </div>
+        <div class="gallery-main">
+          <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title | escape }}" class="gallery-main-img" data-main-image>
+          <div class="gallery-chip">Drop {{ drop_num }}</div>
+          <div class="gallery-drop-seal">{% render 'drop-seal', drop_number: drop_num, year: settings.drop_year, size: 108 %}</div>
+          {% unless product.available %}<div class="gallery-sold-overlay">Sold Out</div>{% endunless %}
+        </div>
+      </div>
+      <div class="pdp-info">
+        <div class="info-tag">Drop {{ drop_num }} · Object {{ obj_num }}</div>
+        <h1 class="info-title">{{ product.title }}</h1>
+        {% if sub != '' %}<div class="info-subtitle">{{ sub }}</div>{% endif %}
+        <div class="info-byline">{{ product.description | strip_html | truncate: 220 }}</div>
+        <div class="info-price-block">
+          <span class="info-price">{{ current.price | money_without_trailing_zeros }}</span>
+          {% if current.compare_at_price and current.compare_at_price > current.price %}
+            <span class="info-was">{{ current.compare_at_price | money_without_trailing_zeros }}</span>
+          {% endif %}
+          <span class="info-stockline{% unless product.available %} sold-out{% endunless %}">
+            {% if product.available %}In stock — ships {{ ship_by }}{% else %}Sold out{% endif %}
+          </span>
+        </div>
+        {% form 'product', product, data-product-form: true, novalidate: 'novalidate' %}
+          <input type="hidden" name="id" value="{{ current.id }}">
+          {% if product.available %}
+            <div class="qty-add-row">
+              <div class="qty-stepper">
+                <button type="button" data-qty-dec aria-label="Decrease">−</button>
+                <span class="qty-val" data-qty-val>1</span>
+                <button type="button" data-qty-inc aria-label="Increase">+</button>
+              </div>
+              <input type="hidden" name="quantity" value="1" data-qty-input>
+              <button type="submit" class="btn btn-add-cart" data-add-to-cart>
+                Add to cart — {{ current.price | money_without_trailing_zeros }}
+              </button>
+            </div>
+          {% else %}
+            <div class="sold-out-block">
+              <button type="button" class="btn" disabled style="opacity:0.35;cursor:not-allowed;width:100%;padding:16px">Sold Out</button>
+              <div class="sold-out-note">This object is gone. Different things in the next drop.</div>
+            </div>
+          {% endif %}
+        {% endform %}
+        <div class="drop-chip">
+          <span class="drop-chip-lbl">From Drop {{ drop_num }} — won’t be restocked</span>
+        </div>
+        <div class="info-meta-row">
+          <span>Free ship ${{ settings.free_shipping_threshold | default: 40 }}+</span>
+          <span>Returns 14 days</span>
+          <span>SKU {{ current.sku | default: product.handle | upcase }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pdp-details">
+  <div class="container">
+    <div class="tabs-row">
+      <button type="button" class="tab-btn active" data-tab="description">Description</button>
+      <button type="button" class="tab-btn" data-tab="specs">Specs</button>
+      {% if tester_notes != blank %}
+        <button type="button" class="tab-btn" data-tab="tester-notes">Tester Notes</button>
+      {% endif %}
+    </div>
+    <div class="tab-content">
+      <div data-tab-panel="description" class="tab-desc">
+        <h3 class="tab-sub-h">About the object</h3>
+        {{ product.description }}
+      </div>
+      <div data-tab-panel="specs" class="tab-specs" hidden>
+        <h3 class="tab-sub-h">Specifications</h3>
+        <div class="specs-list">
+          {% if product.metafields.knack.specs.value %}
+            {% for pair in product.metafields.knack.specs.value %}
+              <div class="spec-row"><span class="spec-key">{{ pair[0] }}</span><span class="spec-val">{{ pair[1] }}</span></div>
+            {% endfor %}
+          {% else %}
+            <div class="spec-row"><span class="spec-key">Vendor</span><span class="spec-val">{{ product.vendor }}</span></div>
+            <div class="spec-row"><span class="spec-key">Type</span><span class="spec-val">{{ product.type | default: 'Object' }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+      {% if tester_notes != blank %}
+        <div data-tab-panel="tester-notes" class="tab-reviews" hidden>
+          <div class="tester-disclosure">
+            <div class="tester-disclosure-eyebrow">— A note on these notes</div>
+            <p>These are written by the {{ shop.name }} team — we test every drop ourselves before putting it on sale.</p>
+          </div>
+          <div class="reviews-list">
+            {% for note in tester_notes %}
+              <div class="review-item tester-note-item">
+                <div class="review-header">
+                  <div class="tester-byline">
+                    <span class="tester-name">{{ note.tester }}</span>
+                    <span class="tester-role">· {{ note.role }}</span>
+                  </div>
+                  <div class="review-meta">Tested {{ note.date_tested }} · Drop {{ note.drop_tested }}</div>
+                </div>
+                <div class="review-body">{{ note.body }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="trust-strip">
+  <div class="container">
+    <div class="trust-grid">
+      {% for block in section.blocks %}
+        {% if block.type == 'trust' %}
+          <div class="trust-item" {{ block.shopify_attributes }}>
+            <div class="trust-h">{{ block.settings.heading }}</div>
+            <div class="trust-d">{{ block.settings.text }}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product main",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust item",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Free shipping over $40" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "2–4 days continental US. Flat $6 under $40." }
+      ]
+    }
+  ],
+  "max_blocks": 6
+}
+{% endschema %}

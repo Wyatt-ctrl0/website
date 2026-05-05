@@ -1,0 +1,12 @@
+{%- comment -%}
+  meta-tags.liquid — rendered in theme.liquid {{ content_for_header }} area by host.
+  Included here so merchants editing the theme can find the SEO / OG tag source.
+{%- endcomment -%}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:title" content="{{ page_title | default: shop.name | escape }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ canonical_url }}">
+{% if page_description %}
+  <meta property="og:description" content="{{ page_description | escape }}">
+{% endif %}
+<meta name="twitter:card" content="summary_large_image">

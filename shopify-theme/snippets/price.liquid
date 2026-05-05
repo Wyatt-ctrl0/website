@@ -1,0 +1,11 @@
+{%- comment -%}
+  price.liquid — displays product price + optional compare-at price
+  Expects: product, class_prefix (optional)
+{%- endcomment -%}
+{%- assign p = class_prefix | default: 'price' -%}
+<span class="{{ p }}-wrap">
+  <span class="{{ p }}-main">{{ product.price | money_without_trailing_zeros }}</span>
+  {% if product.compare_at_price and product.compare_at_price > product.price %}
+    <span class="{{ p }}-was">{{ product.compare_at_price | money_without_trailing_zeros }}</span>
+  {% endif %}
+</span>

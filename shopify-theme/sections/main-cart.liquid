@@ -1,0 +1,56 @@
+{%- comment -%} Cart page (large layout for users who navigate to /cart) {%- endcomment -%}
+<section class="cart-page-wrap">
+  <div class="container">
+    <div class="cart-page-head">
+      <div class="mono-label-wide">— {{ shop.name | upcase }}</div>
+      <h1 class="cart-page-h">Your Cart</h1>
+    </div>
+    {% if cart.item_count > 0 %}
+      {% form 'cart', cart, novalidate: 'novalidate' %}
+        <table class="cart-table">
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            {% for item in cart.items %}
+              <tr class="cart-table-row" data-line-key="{{ item.key }}">
+                <td class="cart-table-product">
+                  <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.product.title | escape }}">
+                  <div>
+                    <div class="cart-table-name"><a href="{{ item.url }}">{{ item.product.title }}</a></div>
+                    <div class="cart-table-price">{{ item.price | money_without_trailing_zeros }}</div>
+                  </div>
+                </td>
+                <td>
+                  <div class="qty-stepper" style="width:120px">
+                    <button type="button" data-qty-dec aria-label="Decrease">−</button>
+                    <span class="qty-val">{{ item.quantity }}</span>
+                    <button type="button" data-qty-inc aria-label="Increase">+</button>
+                  </div>
+                </td>
+                <td>{{ item.line_price | money_without_trailing_zeros }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="cart-page-totals">
+          <div class="cart-total-row"><span>Subtotal</span><span class="cart-total-val">{{ cart.total_price | money_without_trailing_zeros }}</span></div>
+          <button type="submit" name="checkout" class="cart-checkout-btn">Checkout →</button>
+          <a class="cart-continue-btn" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+        </div>
+      {% endform %}
+    {% else %}
+      <div class="cart-empty-page">
+        <p>Your cart is empty.</p>
+        <a href="{{ routes.root_url }}" class="btn">Back to drops →</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cart main",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "hero_split": { "name": "Hero (split)" },
+    "drops_grid": { "name": "Drops grid" },
+    "benefits": { "name": "Benefits" },
+    "compare_table": { "name": "Compare table" },
+    "manifesto": { "name": "Manifesto" },
+    "announcement_bar": { "name": "Announcement bar" },
+    "header": { "name": "Header" },
+    "footer_newsletter": { "name": "Footer / Newsletter" },
+    "promo_modal": { "name": "Promo modal" }
+  }
+}

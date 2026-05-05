@@ -1,0 +1,32 @@
+{%- comment -%} Search results page {%- endcomment -%}
+<section class="search-section">
+  <div class="container" style="padding:48px 32px">
+    <div class="mono-label-wide">— {{ shop.name | upcase }}</div>
+    <h1 style="font-family:var(--font-display);font-size:clamp(34px,4vw,52px);line-height:0.95;letter-spacing:-0.03em;text-transform:uppercase;margin:0 0 18px">Search</h1>
+    <form action="{{ routes.search_url }}" method="get" class="search-form" role="search" style="margin-bottom:32px">
+      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products…" class="newsletter-input" style="flex:1;height:44px">
+      <button type="submit" class="newsletter-btn" style="height:44px">Search</button>
+    </form>
+    {% if search.performed %}
+      {% if search.results_count > 0 %}
+        <div class="mono-label">{{ search.results_count }} results for “{{ search.terms }}”</div>
+        <div class="drops-grid" style="margin-top:24px">
+          {% for item in search.results %}
+            {% if item.object_type == 'product' %}
+              {% render 'product-card', product: item %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No results for “{{ search.terms }}”. Try different keywords.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search main",
+  "settings": []
+}
+{% endschema %}

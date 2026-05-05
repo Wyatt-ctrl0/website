@@ -1,0 +1,37 @@
+{%- comment -%} Collection page (drops listing) {%- endcomment -%}
+<section class="drops-section" data-reveal>
+  <div class="container">
+    <div class="drops-header">
+      <div class="mono-label-wide">{{ collection.metafields.knack.eyebrow.value | default: 'Drop' }}</div>
+      <h2 class="drops-title">{{ collection.title }}</h2>
+      {% if collection.description != blank %}
+        <p class="drops-desc">{{ collection.description | strip_html | truncate: 220 }}</p>
+      {% endif %}
+    </div>
+    {% paginate collection.products by 24 %}
+      <div class="drops-grid">
+        {% for product in collection.products %}
+          {% render 'product-card', product: product %}
+        {% else %}
+          <div class="no-results">No products in this drop yet.</div>
+        {% endfor %}
+      </div>
+      {% if paginate.pages > 1 %}
+        <nav class="pagination" role="navigation" aria-label="Pagination">
+          {% if paginate.previous %}<a href="{{ paginate.previous.url }}">← Prev</a>{% endif %}
+          {% for part in paginate.parts %}
+            {% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>{% else %}<span>{{ part.title }}</span>{% endif %}
+          {% endfor %}
+          {% if paginate.next %}<a href="{{ paginate.next.url }}">Next →</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection main",
+  "settings": []
+}
+{% endschema %}

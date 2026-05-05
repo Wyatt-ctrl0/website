@@ -1,0 +1,139 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Knack Drops",
+    "theme_version": "1.0.0",
+    "theme_author": "Knack Drops",
+    "theme_documentation_url": "https://knackdrops.com",
+    "theme_support_url": "https://knackdrops.com/pages/contact"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Colors"
+      },
+      {
+        "type": "color",
+        "id": "color_bg",
+        "label": "Background",
+        "default": "#0a0a0a"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_alt",
+        "label": "Background (alt)",
+        "default": "#0e0e0e"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_dark",
+        "label": "Background (darkest)",
+        "default": "#000000"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_text_2",
+        "label": "Text (secondary)",
+        "default": "#d4d4d4"
+      },
+      {
+        "type": "color",
+        "id": "color_text_3",
+        "label": "Text (tertiary)",
+        "default": "#888888"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent",
+        "default": "#d4ff4a"
+      },
+      {
+        "type": "header",
+        "content": "Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_display",
+        "label": "Display font",
+        "default": "archivo_black_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body font",
+        "default": "assistant_n4"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "unit": "px",
+        "label": "Max page width",
+        "default": 1280
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cart_drawer_enabled",
+        "label": "Use cart drawer (recommended)",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold (in shop currency, e.g. 40)",
+        "default": 40
+      }
+    ]
+  },
+  {
+    "name": "Drop",
+    "settings": [
+      {
+        "type": "text",
+        "id": "drop_number",
+        "label": "Current drop number",
+        "default": "001"
+      },
+      {
+        "type": "text",
+        "id": "drop_year",
+        "label": "Current drop year",
+        "default": "2026"
+      },
+      {
+        "type": "text",
+        "id": "drop_end_iso",
+        "label": "Drop end date (ISO, e.g. 2026-05-14T23:59:59Z)",
+        "default": "2026-05-14T23:59:59Z"
+      }
+    ]
+  },
+  {
+    "name": "Social",
+    "settings": [
+      { "type": "url", "id": "social_instagram", "label": "Instagram" },
+      { "type": "url", "id": "social_twitter", "label": "Twitter/X" }
+    ]
+  }
+]

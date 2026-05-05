@@ -1,0 +1,16 @@
+{%- comment -%} 404 page {%- endcomment -%}
+<section class="page-section" style="padding:80px 0;text-align:center">
+  <div class="container">
+    <div class="mono-label-wide">— 404</div>
+    <h1 style="font-family:var(--font-display);font-size:clamp(48px,6vw,80px);line-height:0.95;letter-spacing:-0.04em;text-transform:uppercase;margin:0 0 14px">{{ 'general.404.title' | t }}</h1>
+    <p style="font-size:15px;color:var(--text-2);max-width:480px;margin:0 auto 28px">{{ 'general.404.subtext' | t }}</p>
+    <a class="btn" href="{{ routes.root_url }}">{{ 'general.404.link' | t }}</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404 main",
+  "settings": []
+}
+{% endschema %}
