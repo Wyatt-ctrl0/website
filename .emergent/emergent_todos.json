@@ -8,19 +8,19 @@
     "status": "completed"
   },
   {
-    "content": "Phase 2g: Frontend — preview UI shell (tabs, iframe, file browser, download, install modal, compat panel)",
+    "content": "Phase 2g: Frontend — preview UI shell",
     "status": "completed"
   },
   {
-    "content": "Phase 2 fix: drops-grid, hero-split, product-card, stock-status, main-product Liquid blocks rewritten to work with python-liquid quirks",
+    "content": "Phase 2 fix: Liquid blocks + Shopify-tag preprocessor (form, paginate, style, shopify_attributes)",
     "status": "completed"
   },
   {
-    "content": "Phase 2h: End-to-end testing via testing_agent_v3 (all preview pages render, zip downloads, file tree works)",
+    "content": "Phase 2h: End-to-end testing via testing_agent_v3 (95% backend, 100% frontend, 47/47 compat checks)",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2i: Deliver",
     "status": "in_progress"
-  },
-  {
-    "content": "Phase 2i: Fix issues + deliver",
-    "status": "pending"
   }
 ]

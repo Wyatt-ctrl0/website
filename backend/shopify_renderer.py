@@ -191,6 +191,76 @@ def _strip_schema(src: str) -> str:
     return re.sub(r"\{%\s*schema\s*%\}.*?\{%\s*endschema\s*%\}", "", src, flags=re.DOTALL)
 
 
+# ─── Shopify-tag preprocessor ───────────────────────────────────────────────────
+# python-liquid doesn't know about Shopify-specific tags like {% form %}, {% paginate %},
+# {% sections %}, {% style %}. We rewrite them to plain Liquid/HTML before rendering so
+# the same .liquid files work both in our preview AND on real Shopify (which uses
+# the actual Shopify Liquid implementation).
+_FORM_RE = re.compile(r"\{%\s*form\s+(.*?)\s*%\}", re.DOTALL)
+_ENDFORM_RE = re.compile(r"\{%\s*endform\s*%\}")
+_PAGINATE_RE = re.compile(r"\{%\s*paginate\s+([^%]+?)\s*%\}", re.DOTALL)
+_ENDPAGINATE_RE = re.compile(r"\{%\s*endpaginate\s*%\}")
+_STYLE_RE = re.compile(r"\{%\s*style\s*%\}")
+_ENDSTYLE_RE = re.compile(r"\{%\s*endstyle\s*%\}")
+_SHOPIFY_ATTRS_RE = re.compile(r"\{\{\s*\w+\.shopify_attributes\s*\}\}")
+
+
+def _form_tag_replace(m: re.Match) -> str:
+    """Convert {% form 'product', product, key: value %} to <form action="..." method="post">."""
+    args_str = m.group(1)
+    # First arg is the form type, rest are positional/kwargs
+    form_type = "default"
+    extra_attrs: List[str] = []
+    parts = [p.strip() for p in re.split(r",", args_str)]
+    if parts:
+        first = parts[0].strip().strip("'\"")
+        form_type = first
+    for part in parts[1:]:
+        if ":" in part:
+            k, v = part.split(":", 1)
+            k = k.strip().replace("-", "_")
+            v = v.strip().strip("'\"")
+            if v in ("true", "True"):
+                extra_attrs.append(f'{k.replace("_","-")}')
+            else:
+                extra_attrs.append(f'{k.replace("_","-")}="{v}"')
+    actions = {
+        "product": "/cart/add",
+        "cart": "/cart",
+        "contact": "/contact",
+        "customer": "/contact",
+        "newsletter": "/contact",
+        "storefront_password": "/password",
+    }
+    action = actions.get(form_type, "#")
+    attrs = " ".join(extra_attrs)
+    return f'<form action="{action}" method="post" data-form-type="{form_type}" {attrs}>'
+
+
+def _paginate_tag_replace(m: re.Match) -> str:
+    expr = m.group(1).strip()
+    # capture the iterable & limit if any
+    # `cart.items by 24` -> set paginate.pages=1
+    return (
+        "{% assign paginate = 0 %}"
+        "{% capture _ %}\n"  # discard
+    )
+
+
+def _shopify_preprocess(src: str) -> str:
+    src = _FORM_RE.sub(_form_tag_replace, src)
+    src = _ENDFORM_RE.sub("</form>", src)
+    # Paginate: just emit inner content without pagination wrapper
+    src = _PAGINATE_RE.sub("", src)
+    src = _ENDPAGINATE_RE.sub("", src)
+    # style/endstyle wrappers — emit as plain CSS injection
+    src = _STYLE_RE.sub("<style>", src)
+    src = _ENDSTYLE_RE.sub("</style>", src)
+    # shopify_attributes -> empty
+    src = _SHOPIFY_ATTRS_RE.sub("", src)
+    return src
+
+
 def _settings_for_section(section_type: str, instance_settings: Dict[str, Any]) -> Dict[str, Any]:
     """Merge section default settings (from schema) with instance overrides."""
     schema = _load_section_schema(section_type)
@@ -542,6 +612,7 @@ def _render_section_liquid(section_id: str, section_type: str, instance: Dict[st
     if not src_path.exists():
         return f"<!-- Missing section: {section_type} -->"
     src = _strip_schema(src_path.read_text())
+    src = _shopify_preprocess(src)
     tpl = _ENV.from_string(src)
     section_obj = {
         "id": section_id,
@@ -575,7 +646,7 @@ def _render_template_json(template_name: str, extra_globals: Dict[str, Any]) -> 
         # try <name>.liquid template (e.g., password)
         liq = THEME_DIR / "templates" / f"{template_name}.liquid"
         if liq.exists():
-            tpl = _ENV.from_string(liq.read_text())
+            tpl = _ENV.from_string(_shopify_preprocess(liq.read_text()))
             return tpl.render(**extra_globals)
         return f"<!-- Missing template: {template_name} -->"
     data = json.loads(path.read_text())

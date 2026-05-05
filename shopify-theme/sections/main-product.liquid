@@ -48,7 +48,7 @@
             {% if product.available %}In stock — ships {{ ship_by }}{% else %}Sold out{% endif %}
           </span>
         </div>
-        {% form 'product', product, data-product-form: true, novalidate: 'novalidate' %}
+        {% form 'product', product, data-product-form: 'true', novalidate: 'novalidate' %}
           <input type="hidden" name="id" value="{{ current.id }}">
           {% if product.available %}
             <div class="qty-add-row">
