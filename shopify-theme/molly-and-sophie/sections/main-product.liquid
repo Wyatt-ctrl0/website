@@ -92,44 +92,63 @@
           {%- endif -%}
         {%- endform -%}
 
-        {%- comment -%} SPECS / DIMENSIONS / TESTER'S NOTE {%- endcomment -%}
-        <div class="product-info-stack" data-testid="product-specs-section">
-          <h3 class="product-info-stack-heading">Product details</h3>
+        {%- comment -%} TWO-COLUMN: FAQ (left) + SPECS (right) {%- endcomment -%}
+        <div class="product-details-bottom">
 
-          <div class="info-card">
-            <div class="info-card-title">📋 Specs</div>
-            <dl class="info-dl">
-              {%- assign spec_pairs = product.metafields.custom.specs | default: 'Material|Premium pet-safe blend,Care|Spot-clean or hand-wash,Country of origin|USA,Best for|Small to large breeds' | split: ',' -%}
-              {%- for pair in spec_pairs -%}
-                {%- assign kv = pair | split: '|' -%}
-                <dt>{{ kv[0] }}</dt><dd>{{ kv[1] }}</dd>
-              {%- endfor -%}
-            </dl>
+          {%- comment -%} LEFT: Product FAQ {%- endcomment -%}
+          <div class="product-faq-col">
+            <h3 class="product-faq-heading">Frequently asked</h3>
+            {%- assign faq_raw = product.metafields.custom.faqs | default: 'How long does the cooling last?|Up to 3 hours of continuous use — then it recharges itself in 15–20 minutes without any electricity.,Is it safe for all pets?|Yes — made with 100% pet-safe and non-toxic materials tested by our own pack of three.,How do I clean it?|Wipe with a damp cloth or soft sponge and mild soap. Allow to fully dry before use.,Does it need refrigerating?|No refrigerator needed. It activates on pressure and recharges automatically — zero effort required.' -%}
+            {%- assign faq_pairs = faq_raw | split: ',' -%}
+            {%- for pair in faq_pairs -%}
+              {%- assign kv = pair | split: '|' -%}
+              <details class="product-faq-item" {% if forloop.first %}open{% endif %}>
+                <summary>{{ kv[0] }}</summary>
+                <div class="product-faq-answer">{{ kv[1] }}</div>
+              </details>
+            {%- endfor -%}
           </div>
 
-          <div class="info-card">
-            <div class="info-card-title">📐 Dimensions</div>
-            <table class="info-table">
-              <tbody>
-                {%- assign dim_rows = product.metafields.custom.dimensions | default: 'Small|5 × 4 × 1 in · 0.3 lb,Medium|7 × 5 × 1.5 in · 0.5 lb,Large|9 × 6 × 2 in · 0.8 lb' | split: ',' -%}
-                {%- for row in dim_rows -%}
-                  {%- assign kv = row | split: '|' -%}
-                  <tr><td>{{ kv[0] }}</td><td>{{ kv[1] }}</td></tr>
+          {%- comment -%} RIGHT: Specs / Dimensions / Tester's Note {%- endcomment -%}
+          <div class="product-info-stack" data-testid="product-specs-section">
+            <h3 class="product-info-stack-heading">Product details</h3>
+
+            <div class="info-card">
+              <div class="info-card-title">📋 Specs</div>
+              <dl class="info-dl">
+                {%- assign spec_pairs = product.metafields.custom.specs | default: 'Material|Premium pet-safe blend,Care|Spot-clean or hand-wash,Country of origin|USA,Best for|Small to large breeds' | split: ',' -%}
+                {%- for pair in spec_pairs -%}
+                  {%- assign kv = pair | split: '|' -%}
+                  <dt>{{ kv[0] }}</dt><dd>{{ kv[1] }}</dd>
                 {%- endfor -%}
-              </tbody>
-            </table>
+              </dl>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-title">📐 Dimensions</div>
+              <table class="info-table">
+                <tbody>
+                  {%- assign dim_rows = product.metafields.custom.dimensions | default: 'Small|5 × 4 × 1 in · 0.3 lb,Medium|7 × 5 × 1.5 in · 0.5 lb,Large|9 × 6 × 2 in · 0.8 lb' | split: ',' -%}
+                  {%- for row in dim_rows -%}
+                    {%- assign kv = row | split: '|' -%}
+                    <tr><td>{{ kv[0] }}</td><td>{{ kv[1] }}</td></tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="info-card info-card-tester">
+              <div class="tester-header">
+                <div class="tester-avatar">{{ product.metafields.custom.tester_initial | default: 'S' }}</div>
+                <div>
+                  <div class="tester-name">{{ product.metafields.custom.tester_name | default: 'Sophie' }}'s tester note</div>
+                  <div class="tester-role">Chief product officer (4 paws, 2 ears)</div>
+                </div>
+              </div>
+              <p class="tester-note">"{{ product.metafields.custom.tester_note | default: 'Approved with three full tail-wags and a stolen sock as celebration. She tried to share with Molly. Molly declined. We call that 5 stars.' }}"</p>
+            </div>
           </div>
 
-          <div class="info-card info-card-tester">
-            <div class="tester-header">
-              <div class="tester-avatar">{{ product.metafields.custom.tester_initial | default: 'S' }}</div>
-              <div>
-                <div class="tester-name">{{ product.metafields.custom.tester_name | default: 'Sophie' }}'s tester note</div>
-                <div class="tester-role">Chief product officer (4 paws, 2 ears)</div>
-              </div>
-            </div>
-            <p class="tester-note">"{{ product.metafields.custom.tester_note | default: 'Approved with three full tail-wags and a stolen sock as celebration. She tried to share with Molly. Molly declined. We call that 5 stars.' }}"</p>
-          </div>
         </div>
 
         <details class="product-accordion" open>
@@ -151,6 +170,53 @@
     </div>
   </div>
 </div>
+
+{%- comment -%} COMPARISON CHART {%- endcomment -%}
+<section class="comparison-section section-tight">
+  <div class="container">
+    <div class="comparison-header">
+      <div>
+        <span class="eyebrow">See the difference</span>
+        <h2>{{ product.metafields.custom.comparison_heading | default: 'Why we outperform the rest' }}</h2>
+      </div>
+      <div class="comparison-legend">
+        <div class="comparison-legend-item">
+          <span class="comparison-legend-swatch comparison-swatch-ours"></span>
+          <span>{{ product.title }}</span>
+        </div>
+        <div class="comparison-legend-item">
+          <span class="comparison-legend-swatch comparison-swatch-competitor"></span>
+          <span>{{ product.metafields.custom.competitor_name | default: 'Standard Pet Mat' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="comparison-chart">
+      {%- assign cmp_raw = product.metafields.custom.comparison | default: 'Cooling Power|95|60,Durability|90|65,Easy to Clean|100|80,Value for Money|88|55' -%}
+      {%- assign cmp_rows = cmp_raw | split: ',' -%}
+      {%- for row in cmp_rows -%}
+        {%- assign kv = row | split: '|' -%}
+        <div class="comparison-row">
+          <div class="comparison-row-label">{{ kv[0] }}</div>
+          <div class="comparison-bars">
+            <div class="comparison-bar-wrap">
+              <div class="comparison-bar-track">
+                <div class="comparison-bar-fill comparison-fill-ours" style="width:{{ kv[1] }}%"></div>
+              </div>
+              <span class="comparison-bar-score">{{ kv[1] }}%</span>
+            </div>
+            <div class="comparison-bar-wrap">
+              <div class="comparison-bar-track">
+                <div class="comparison-bar-fill comparison-fill-competitor" style="width:{{ kv[2] }}%"></div>
+              </div>
+              <span class="comparison-bar-score">{{ kv[2] }}%</span>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
 
 {%- comment -%} Recommendations {%- endcomment -%}
 <section class="section">
